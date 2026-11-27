@@ -42,7 +42,8 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong>Your settings:</strong> your timezone, so your day starts
-              and ends at your midnight, and your currency if you use Finance.
+              and ends at your midnight, your currency if you use Finance, which
+              areas you chose to hide, and when you finished the welcome steps.
             </li>
             <li>
               <strong>What you create:</strong> tasks and repeating tasks,

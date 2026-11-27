@@ -215,11 +215,19 @@ export function WelcomeFlow({ name }: { name: string | null }) {
             <span />
           )}
           {last ? (
-            <Button type="submit" className="h-10 px-5" disabled={busy}>
+            // Separate keys: a reused element would turn "Next" into a submit
+            // button mid-click and send the form early.
+            <Button
+              key="submit"
+              type="submit"
+              className="h-10 px-5"
+              disabled={busy}
+            >
               {pending ? "Setting up…" : "Start my day"}
             </Button>
           ) : (
             <Button
+              key="next"
               type="button"
               className="h-10 px-5"
               onClick={() => setStep(step + 1)}

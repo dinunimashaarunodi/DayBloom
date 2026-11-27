@@ -14,7 +14,7 @@ Anyone can sign up, and each user sees only their own data.
   - Prod auth was pushed from a temporary copy of `config.toml` (`config push --project-ref <prod> --workdir <tmp>`), auth service only.
 - Still waiting on: Resend SMTP (needs a verified domain).
 
-**Phases 23–27 (motivation: notifications, celebrations, suggestions, garden, onboarding) are in progress; Phases 23–26 are verified on dev.** Prod has every migration up to `20261023062438`; `20261127023104_notification_center`, `20261127024937_more_reminders` and `20261127051425_garden_and_report` are dev-only. Not yet in prod: the `send-reminders` Edge Function, its secrets and Vault secrets (docs/deployment.md 3b), and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel. Update this line whenever a phase is completed and verified.
+**Phases 23–27 (motivation: notifications, celebrations, suggestions, garden, onboarding) are verified on dev.** Prod has every migration up to `20261023062438`; `20261127023104_notification_center`, `20261127024937_more_reminders`, `20261127051425_garden_and_report` and `20261127052728_welcome_and_areas` are dev-only. Not yet in prod: the `send-reminders` Edge Function, its secrets and Vault secrets (docs/deployment.md 3b), and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel. Update this line whenever a phase is completed and verified.
 
 | Phase | Scope                                                                                                                                       | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -45,7 +45,7 @@ Anyone can sign up, and each user sees only their own data.
 | 24    | Celebrations (all done today, streak milestones, goal achieved) and reminders for habits left, flashcards due, weekly recap, focus complete | ✅     |
 | 25    | Ideas for today (personal suggestions, "Not today") and Your patterns on History                                                            | ✅     |
 | 26    | Growth garden on Today (grows with active days, never wilts) and the monthly Bloom report (`/report`)                                       | ✅     |
-| 27    | Welcome flow and simpler menu                                                                                                               |        |
+| 27    | Welcome flow (areas, starter habits, reminders, skip) and a simpler menu: hide unused areas (Settings → Your areas)                         | ✅     |
 
 Still postponed: Google Calendar sync (free, but needs the user to create Google OAuth credentials), Resend SMTP (needs a domain), leaked-password protection (paid Supabase plan).
 
@@ -280,6 +280,10 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
   - Growth garden and Bloom report (`features/garden`): `my_active_days(from, to)` and `my_month_report(month)` (SQL, SECURITY INVOKER, profile timezone) are the only source. An active day has a finished task, check-in, workout, focus session, journal entry, reflection or practice.
     - `gardenStage()` maps active days in the last 28 to seed → sprout → growing → budding → in full bloom. It never wilts or shows loss.
     - `/report?month=YYYY-MM` (no future months) shows only cards for what happened (`reportCards()`), in a scroll-snap carousel with arrow buttons.
+- **Welcome and areas** (`features/profile`, `lib/modules.ts`):
+  - New accounts have `profiles.onboarded_at` null, and Today redirects them to `/welcome` (outside the app shell) once: areas, starter habits, morning/evening reminder times, or "Skip for now". A trigger stamps `onboarded_at` with the database clock and keeps the first value. Existing accounts were marked welcomed.
+  - `profiles.hidden_modules` lists the optional areas (`MODULES`; the `profiles_hidden_modules_known` constraint must match) left out of the sidebar, tab bar, More, Today cards, quick actions and ideas. Today, Tasks, Calendar, History, Bloom report and Settings always show. Hidden pages still open by URL and keep their data. Changed in Settings → Your areas.
+  - `createTestUser()` makes already-welcomed users; pass `{ welcomed: false }` to test the welcome.
 - **Charts** (Recharts):
   - Follow the dataviz skill: one series per chart (no legend), bars at most 24px with 4px rounded data-ends, hairline solid gridlines.
   - Text uses text tokens, every bar gets a hover tooltip, and each chart has an `sr-only` table of its data.

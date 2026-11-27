@@ -1,11 +1,9 @@
-import { Check } from "lucide-react"
-
 import { MODULES, type ModuleKey } from "@/lib/modules"
 import { cn } from "@/lib/utils"
 
 /**
- * Checkboxes for the optional areas (form field "shown"). Native inputs,
- * styled as cards; keyboard and screen readers get ordinary checkboxes.
+ * Checkboxes for the optional areas (form field "shown"). Native
+ * checkboxes inside card-like labels.
  */
 export function AreaChoices({
   hidden,
@@ -24,7 +22,6 @@ export function AreaChoices({
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
               "hover:bg-muted/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5",
-              "has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
             )}
           >
             <input
@@ -32,14 +29,8 @@ export function AreaChoices({
               name="shown"
               value={module.key}
               defaultChecked={!hidden.includes(module.key)}
-              className="peer sr-only"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
             />
-            <span
-              aria-hidden="true"
-              className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border border-input text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground"
-            >
-              <Check className="size-3.5" />
-            </span>
             <span className="grid gap-0.5">
               <span className="text-sm font-medium">{module.label}</span>
               <span className="text-xs text-muted-foreground">
