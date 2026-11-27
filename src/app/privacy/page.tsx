@@ -103,6 +103,17 @@ export default function PrivacyPage() {
           </p>
         </PrivacySection>
 
+        <PrivacySection title="Voice typing">
+          <p>
+            In the journal you can speak instead of type. This uses your
+            browser&apos;s own speech recognition: while the microphone is on,
+            your browser sends the audio to its speech service (for example
+            Google for Chrome, or Apple for Safari) and gives us back the text.
+            DayBloom never receives or stores the audio, only the words you
+            choose to save in your entry.
+          </p>
+        </PrivacySection>
+
         <PrivacySection title="Downloading your data">
           <p>
             In Settings, under &ldquo;Your data&rdquo;, you can download

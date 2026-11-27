@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useRef } from "react"
 
 import { FormField } from "@/components/form/form-field"
 import { FormMessage } from "@/components/form/form-message"
@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { type ActionState, idleState } from "@/lib/action-state"
 import type { LocalDate } from "@/lib/dates/local-date"
 
+import { appendTranscript, type DictationLanguage } from "../dictation"
 import { BODY_MAX, TITLE_MAX } from "../logic"
+import { Dictation } from "./dictation"
 
 type EntryAction = (
   prev: ActionState,
@@ -26,6 +28,7 @@ export function EntryForm({
   date,
   title = "",
   body = "",
+  languages = [],
 }: {
   action: EntryAction
   submitLabel: string
@@ -35,8 +38,20 @@ export function EntryForm({
   date: LocalDate
   title?: string
   body?: string
+  /** Languages the person is learning, offered first for voice typing. */
+  languages?: DictationLanguage[]
 }) {
   const [state, formAction, pending] = useActionState(action, idleState)
+  const bodyRef = useRef<HTMLTextAreaElement>(null)
+
+  /** Adds a spoken phrase to the end of the entry. */
+  function addSpoken(text: string) {
+    const field = bodyRef.current
+    if (!field) return
+    field.value = appendTranscript(field.value, text, BODY_MAX)
+    // Keep the newest words in view while speaking.
+    field.scrollTop = field.scrollHeight
+  }
   const values = state.values ?? { date, title, body }
   const bodyError = state.fieldErrors?.body?.[0]
 
@@ -66,6 +81,7 @@ export function EntryForm({
       <div className="grid gap-1.5">
         <Label htmlFor="body">Entry</Label>
         <Textarea
+          ref={bodyRef}
           id="body"
           name="body"
           rows={10}
@@ -82,6 +98,7 @@ export function EntryForm({
           </p>
         )}
       </div>
+      <Dictation onText={addSpoken} suggested={languages} />
       <Button
         type="submit"
         className="h-10 justify-self-start px-4"

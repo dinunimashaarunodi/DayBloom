@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { createEntry } from "@/features/journal/actions"
 import { EntryForm } from "@/features/journal/components/entry-form"
 import { writingPrompt } from "@/features/journal/logic"
+import { learnerLanguages } from "@/features/journal/dictation"
+import { getLanguagesOverview } from "@/features/languages/queries"
 import { getUserToday } from "@/features/tasks/queries"
 import { isLocalDate } from "@/lib/dates/local-date"
 
@@ -33,7 +35,10 @@ async function NewEntry({
   searchParams,
 }: Pick<PageProps<"/journal/new">, "searchParams">) {
   const { date } = await searchParams
-  const { today } = await getUserToday()
+  const [{ today }, { languages }] = await Promise.all([
+    getUserToday(),
+    getLanguagesOverview(),
+  ])
   const day = isLocalDate(date) && date <= today ? date : today
 
   return (
@@ -43,6 +48,9 @@ async function NewEntry({
       today={today}
       date={day}
       prompt={writingPrompt(day)}
+      languages={learnerLanguages(
+        languages.filter((l) => !l.archived).map((l) => l.name),
+      )}
     />
   )
 }

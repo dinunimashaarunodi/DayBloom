@@ -19,6 +19,8 @@ import {
 } from "@/features/journal/logic"
 import { getEntry } from "@/features/journal/queries"
 import { entryIdSchema } from "@/features/journal/schema"
+import { learnerLanguages } from "@/features/journal/dictation"
+import { getLanguagesOverview } from "@/features/languages/queries"
 import { getUserToday } from "@/features/tasks/queries"
 import { formatLocalDate } from "@/lib/dates/local-date"
 import { cn } from "@/lib/utils"
@@ -40,7 +42,11 @@ export default function EntryPage(props: PageProps<"/journal/[id]">) {
 async function Entry({ params, searchParams }: PageProps<"/journal/[id]">) {
   const [{ id }, { edit }] = await Promise.all([params, searchParams])
   if (!entryIdSchema.safeParse(id).success) notFound()
-  const [entry, { today }] = await Promise.all([getEntry(id), getUserToday()])
+  const [entry, { today }, { languages }] = await Promise.all([
+    getEntry(id),
+    getUserToday(),
+    getLanguagesOverview(),
+  ])
   if (!entry) notFound()
 
   const words = wordCount(entry.body)
@@ -59,6 +65,9 @@ async function Entry({ params, searchParams }: PageProps<"/journal/[id]">) {
             date={entry.local_date}
             title={entry.title ?? ""}
             body={entry.body}
+            languages={learnerLanguages(
+              languages.filter((l) => !l.archived).map((l) => l.name),
+            )}
           />
           <Separator />
           <DeleteEntryButton entryId={entry.id} />

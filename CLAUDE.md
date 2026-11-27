@@ -14,7 +14,7 @@ Anyone can sign up, and each user sees only their own data.
   - Prod auth was pushed from a temporary copy of `config.toml` (`config push --project-ref <prod> --workdir <tmp>`), auth service only.
 - Still waiting on: Resend SMTP (needs a verified domain).
 
-**Phases 16–22 (the free postponed features) are built and verified on dev. Waiting for the user's approval.** Dev-only, not yet in prod: migrations `20261023031113_repeating_tasks`, `20261023032742_word_review_schedule`, `20261023035207_reminders`, `20261023041104_transaction_currencies`, `20261023062438_offline_task_ids`, plus the `send-reminders` Edge Function, its secrets and the two Vault secrets (docs/deployment.md 3b). Vercel also needs `NEXT_PUBLIC_VAPID_PUBLIC_KEY`. Update this line whenever a phase is completed and verified.
+**Phases 16–22 (the free postponed features) are built, verified and live.** Prod has every migration (pushed 2026-11-11). Not yet in prod: the `send-reminders` Edge Function, its secrets and the two Vault secrets (docs/deployment.md 3b), and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel; until then reminders say the browser can't show them. Update this line whenever a phase is completed and verified.
 
 | Phase | Scope                                                                                                        | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------ | ------ |
@@ -160,6 +160,7 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
   - Entries belong to a local day (`local_date`), any number per day. RLS refuses future days.
   - Entries are hard-deleted (private writing that nothing references), an intended exception to soft deletes.
   - Search uses `containsFilter()`, which escapes LIKE wildcards and quotes the PostgREST value. Never interpolate raw input into `.or()`.
+  - Voice typing (`components/dictation.tsx`, `dictation.ts`): the browser's Web Speech API (Chrome, Edge, Safari), in a chosen language (remembered per device; the user's Languages are offered first). Finished phrases are appended to the entry text; nothing is saved until the user saves. Audio goes to the browser's speech service, never to DayBloom (privacy page says so). Needs `microphone=(self)` in the Permissions-Policy header.
 - Timers store `started_at` in the database and compute elapsed time. They never count ticks in the browser.
   - Focus sessions (`focus_sessions`): triggers stamp `started_at` and `ended_at` with the database clock (clients can't set or backdate them), and cap the end at the planned end.
   - A session nobody ends finishes at its planned end and counts in full. Starting a session closes any open one. A session counts on the local day it started.
@@ -216,7 +217,7 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
 - **Account deletion:** `delete_my_account()` deletes the caller from `auth.users`, and every table cascades.
   - New tables must reference `auth.users ... on delete cascade` so deletion stays complete.
   - If a login points at a deleted account, `getProfile()` redirects to `/auth/signout`. That route signs out only if the profile is really gone.
-- **Security headers** (`next.config.ts`): framing, base, form and object CSP, HSTS, `nosniff`, referrer and permissions policies.
+- **Security headers** (`next.config.ts`): framing, base, form and object CSP, HSTS, `nosniff`, referrer and permissions policies (microphone allowed for this site only, for voice typing).
   - A script CSP is deliberately off: nonces would force dynamic rendering.
 - **Deployment:** see `docs/deployment.md`.
   - Prod is its own Supabase project, with auth URLs set in its dashboard (never `config push` to prod).
