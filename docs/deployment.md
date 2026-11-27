@@ -83,7 +83,10 @@ project:
    the key pair.
 2. Function secrets (from a temporary env file, deleted afterwards):
    `REMINDERS_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
-   and `SERVICE_KEY` (that project's secret key):
+   and `SERVICE_KEY` (that project's secret key). Get it with
+   `npx supabase projects api-keys --project-ref <ref> --reveal -o json`:
+   without `--reveal` the CLI prints a masked key, and the function then fails
+   with `{"error":"claim failed"}` ("Invalid API key"):
 
    ```powershell
    npx supabase secrets set --env-file <tmp-file> --project-ref <ref>

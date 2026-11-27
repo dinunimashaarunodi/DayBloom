@@ -14,7 +14,7 @@ Anyone can sign up, and each user sees only their own data.
   - Prod auth was pushed from a temporary copy of `config.toml` (`config push --project-ref <prod> --workdir <tmp>`), auth service only.
 - Still waiting on: Resend SMTP (needs a verified domain).
 
-**Phases 23–27 (motivation: notifications, celebrations, suggestions, garden, onboarding) are verified on dev.** Prod has every migration up to `20261023062438`; `20261127023104_notification_center`, `20261127024937_more_reminders`, `20261127051425_garden_and_report` and `20261127052728_welcome_and_areas` are dev-only. Not yet in prod: the `send-reminders` Edge Function, its secrets and Vault secrets (docs/deployment.md 3b), and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel. Update this line whenever a phase is completed and verified.
+**Phases 23–27 (motivation: notifications, celebrations, suggestions, garden, onboarding) are verified on dev.** Prod has every migration (up to `20261127052728`, applied 2026-11-27 via `db query --linked --file`, as direct connections timed out). Prod reminders are set up (Edge Function, its secrets, Vault secrets; the job returns 200). Still needed: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel, then a redeploy (the user adds it in the Vercel dashboard). Update this line whenever a phase is completed and verified.
 
 | Phase | Scope                                                                                                                                       | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
