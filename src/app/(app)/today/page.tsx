@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
 
+import { CelebrateOnce } from "@/components/celebration"
 import { EmptyState } from "@/components/empty-state"
 import { DashboardCard } from "@/components/layout/dashboard-card"
 import { Section } from "@/components/layout/section"
@@ -34,6 +35,8 @@ import {
   getUserToday,
 } from "@/features/tasks/queries"
 import { QuickActions } from "@/features/today/components/quick-actions"
+
+import { TodayIdeas } from "./today-ideas"
 import { TodayHero } from "@/features/today/components/today-hero"
 import {
   encouragement,
@@ -113,6 +116,12 @@ async function Today() {
 
   return (
     <>
+      {planned.length === 0 && done.length > 0 && (
+        <CelebrateOnce
+          onceKey={`all-done:${today}`}
+          message="All done for today. Well bloomed! 🌸"
+        />
+      )}
       <TodayHero
         date={formatLongDate(now, timezone)}
         title={`${greeting(hour)}${name}`}
@@ -130,6 +139,9 @@ async function Today() {
       />
 
       <QuickActions />
+      <Suspense fallback={null}>
+        <TodayIdeas today={today} />
+      </Suspense>
 
       {overdue.length > 0 && (
         <div id="needs-decision" className="scroll-mt-24">

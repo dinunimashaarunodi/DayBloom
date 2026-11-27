@@ -202,6 +202,7 @@ export type Database = {
           ended_at: string | null
           id: string
           label: string | null
+          notified_at: string | null
           planned_minutes: number
           started_at: string
           user_id: string
@@ -211,6 +212,7 @@ export type Database = {
           ended_at?: string | null
           id?: string
           label?: string | null
+          notified_at?: string | null
           planned_minutes: number
           started_at?: string
           user_id?: string
@@ -220,6 +222,7 @@ export type Database = {
           ended_at?: string | null
           id?: string
           label?: string | null
+          notified_at?: string | null
           planned_minutes?: number
           started_at?: string
           user_id?: string
@@ -522,6 +525,39 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          read_at: string | null
+          title: string
+          url: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          kind: string
+          read_at?: string | null
+          title: string
+          url?: string
+          user_id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          title?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -578,34 +614,79 @@ export type Database = {
       }
       reminder_settings: {
         Row: {
+          daily_limit: number
           evening_enabled: boolean
           evening_time: string
+          habits_enabled: boolean
+          habits_time: string
           last_evening_on: string | null
+          last_habits_on: string | null
           last_morning_on: string | null
+          last_review_on: string | null
+          last_weekly_on: string | null
           morning_enabled: boolean
           morning_time: string
+          paused: boolean
+          quiet_end: string | null
+          quiet_start: string | null
+          review_enabled: boolean
+          review_time: string
+          sent_count: number
+          sent_on: string | null
           updated_at: string
           user_id: string
+          weekly_enabled: boolean
+          weekly_time: string
         }
         Insert: {
+          daily_limit?: number
           evening_enabled?: boolean
           evening_time?: string
+          habits_enabled?: boolean
+          habits_time?: string
           last_evening_on?: string | null
+          last_habits_on?: string | null
           last_morning_on?: string | null
+          last_review_on?: string | null
+          last_weekly_on?: string | null
           morning_enabled?: boolean
           morning_time?: string
+          paused?: boolean
+          quiet_end?: string | null
+          quiet_start?: string | null
+          review_enabled?: boolean
+          review_time?: string
+          sent_count?: number
+          sent_on?: string | null
           updated_at?: string
           user_id?: string
+          weekly_enabled?: boolean
+          weekly_time?: string
         }
         Update: {
+          daily_limit?: number
           evening_enabled?: boolean
           evening_time?: string
+          habits_enabled?: boolean
+          habits_time?: string
           last_evening_on?: string | null
+          last_habits_on?: string | null
           last_morning_on?: string | null
+          last_review_on?: string | null
+          last_weekly_on?: string | null
           morning_enabled?: boolean
           morning_time?: string
+          paused?: boolean
+          quiet_end?: string | null
+          quiet_start?: string | null
+          review_enabled?: boolean
+          review_time?: string
+          sent_count?: number
+          sent_on?: string | null
           updated_at?: string
           user_id?: string
+          weekly_enabled?: boolean
+          weekly_time?: string
         }
         Relationships: []
       }
@@ -828,6 +909,10 @@ export type Database = {
       delete_my_account: { Args: never; Returns: undefined }
       ensure_default_finance_categories: { Args: never; Returns: undefined }
       ensure_repeating_tasks: { Args: never; Returns: number }
+      in_quiet_hours: {
+        Args: { at: string; quiet_end: string; quiet_start: string }
+        Returns: boolean
+      }
       my_achievements: {
         Args: never
         Returns: {

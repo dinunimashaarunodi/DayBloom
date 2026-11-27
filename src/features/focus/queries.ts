@@ -4,7 +4,12 @@ import { cache } from "react"
 
 import { getUserToday } from "@/features/tasks/queries"
 import { getCurrentUser } from "@/lib/auth/session"
-import { addDays, startOfLocalDay } from "@/lib/dates/local-date"
+import {
+  addDays,
+  startOfLocalDay,
+  toLocalDate,
+  type LocalDate,
+} from "@/lib/dates/local-date"
 import { createClient } from "@/lib/supabase/server"
 
 import { isActive, type FocusSession } from "./logic"
@@ -39,4 +44,20 @@ export const getFocusOverview = cache(async () => {
     sessions,
     active: sessions.find((s) => isActive(s, now)) ?? null,
   }
+})
+
+/** The local day of the most recent focus session, or null if none yet. */
+export const getLastFocusDay = cache(async (): Promise<LocalDate | null> => {
+  const user = await getCurrentUser()
+  const { timezone } = await getUserToday()
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("focus_sessions")
+    .select("started_at")
+    .eq("user_id", user.id)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error("We couldn't load your focus sessions.")
+  return data ? toLocalDate(new Date(data.started_at), timezone) : null
 })

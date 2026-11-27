@@ -6,6 +6,8 @@ import {
   Trophy,
 } from "lucide-react"
 import type { Metadata } from "next"
+
+import { CelebrateOnce } from "@/components/celebration"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
@@ -66,6 +68,12 @@ async function GoalDetail({
         description={goal.why}
       />
       <div className="grid gap-8">
+        {goal.status === "achieved" && goal.achieved_at && (
+          <CelebrateOnce
+            onceKey={`goal:${goal.id}:${goal.achieved_at}`}
+            message={`Goal achieved: ${goal.title} 🎉`}
+          />
+        )}
         {goal.status === "achieved" && goal.achieved_at && (
           <div className="flex animate-in items-center gap-3 surface p-4 duration-500 zoom-in-95 fade-in">
             <Trophy className="size-6 shrink-0 text-gold" aria-hidden="true" />

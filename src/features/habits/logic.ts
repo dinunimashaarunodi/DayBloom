@@ -110,3 +110,15 @@ export function recentDays(
     return { date, label: formatLocalDate(date, "weekday") }
   })
 }
+
+/** Streak lengths worth a celebration. */
+export const STREAK_MILESTONES = [7, 30, 100, 365] as const
+
+/**
+ * The milestone reached by checking in today, if any: `streak` is the
+ * streak before today's check-in (today not done yet).
+ */
+export function streakMilestone(streak: number): number | null {
+  const next = streak + 1
+  return (STREAK_MILESTONES as readonly number[]).includes(next) ? next : null
+}

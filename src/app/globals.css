@@ -304,6 +304,18 @@
 }
 
 /* Restrained motion; nothing moves for people who ask the OS for less. */
+/* Celebration confetti (components/celebration.tsx): falls and drifts once. */
+.confetti-piece {
+  animation: confetti-fall 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+  transform: translateY(-20px);
+}
+@keyframes confetti-fall {
+  to {
+    transform: translate(var(--drift, 0), 105vh) rotate(540deg);
+    opacity: 0.2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

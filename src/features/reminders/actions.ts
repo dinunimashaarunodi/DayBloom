@@ -24,6 +24,16 @@ export async function saveReminderSettings(
     "morningTime",
     "eveningEnabled",
     "eveningTime",
+    "habitsEnabled",
+    "habitsTime",
+    "reviewEnabled",
+    "reviewTime",
+    "weeklyEnabled",
+    "weeklyTime",
+    "paused",
+    "quietStart",
+    "quietEnd",
+    "dailyLimit",
   ])
   const parsed = reminderSettingsSchema.safeParse(values)
   if (!parsed.success) return validationError(parsed.error, values)
@@ -37,7 +47,7 @@ export async function saveReminderSettings(
   if (error) return { status: "error", message: SAVE_ERROR, values }
 
   revalidatePath("/settings")
-  return { status: "success", message: "Reminder times saved.", values }
+  return { status: "success", message: "Reminder settings saved.", values }
 }
 
 /**

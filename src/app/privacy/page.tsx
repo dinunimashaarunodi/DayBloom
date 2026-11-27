@@ -98,8 +98,10 @@ export default function PrivacyPage() {
             your browser gives us for notifications. Reminders are delivered by
             your browser&apos;s notification service (for example Google, Apple
             or Mozilla). They contain only a short message, such as how many
-            tasks you have planned. Turning them off on a device deletes its
-            address.
+            tasks you have planned, which habits are still open, or your
+            week&apos;s totals. Turning them off on a device deletes its
+            address. Each reminder is also kept in your in-app notification list
+            (the bell) until you dismiss it.
           </p>
         </PrivacySection>
 

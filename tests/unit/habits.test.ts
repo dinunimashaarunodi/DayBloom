@@ -8,6 +8,7 @@ import {
   EVERY_DAY,
   isScheduled,
   recentDays,
+  streakMilestone,
   WEEKDAYS,
   WEEKENDS,
   type Habit,
@@ -128,5 +129,16 @@ describe("recentDays", () => {
     const days = recentDays(MON, 7)
     expect(days[0]).toEqual({ date: "2026-10-13", label: "Tue" })
     expect(days[6]).toEqual({ date: "2026-10-19", label: "Mon" })
+  })
+})
+
+describe("streakMilestone", () => {
+  it("celebrates 7, 30, 100 and 365 days, reached with today's check-in", () => {
+    expect(streakMilestone(6)).toBe(7)
+    expect(streakMilestone(29)).toBe(30)
+    expect(streakMilestone(99)).toBe(100)
+    expect(streakMilestone(364)).toBe(365)
+    expect(streakMilestone(0)).toBeNull()
+    expect(streakMilestone(7)).toBeNull()
   })
 })

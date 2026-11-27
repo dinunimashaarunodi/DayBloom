@@ -9,6 +9,7 @@ import {
   useTransition,
 } from "react"
 
+import { useCelebrate } from "@/components/celebration"
 import type { LocalDate } from "@/lib/dates/local-date"
 import {
   isOffline,
@@ -21,6 +22,7 @@ import {
 import { cn } from "@/lib/utils"
 
 import { setCheckIn } from "../actions"
+import { streakMilestone } from "../logic"
 
 const NONE: OutboxItem[] = []
 const NOT_KEPT =
@@ -71,6 +73,7 @@ export function HabitList({
       ),
   )
   const [saving, startTransition] = useTransition()
+  const celebrate = useCelebrate()
   const [error, setError] = useState<string>()
 
   // Check-ins made offline show here until they're sent.
@@ -101,6 +104,14 @@ export function HabitList({
       try {
         const result = await setCheckIn(habit.id, day.date, done)
         setError(result.error)
+        // A streak milestone reached with today's check-in.
+        const milestone =
+          !result.error && done && day.date === today
+            ? streakMilestone(habit.streak)
+            : null
+        if (milestone) {
+          celebrate(`${milestone}-day streak: ${habit.name}! 🌱`)
+        }
       } catch {
         // The connection dropped mid-request: keep it for later.
         keepForLater(habit.id, day.date, done)

@@ -305,6 +305,8 @@ const FORMATS = {
   month: { month: "long", year: "numeric" },
   /** "Mon" */
   weekday: { weekday: "short" },
+  /** "Monday" */
+  weekdayLong: { weekday: "long" },
 } satisfies Record<string, Intl.DateTimeFormatOptions>
 
 /** Formats a calendar day for display. No timezone shift can occur. */

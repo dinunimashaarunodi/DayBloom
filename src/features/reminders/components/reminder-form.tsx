@@ -1,7 +1,9 @@
 "use client"
 
+import { TriangleAlert } from "lucide-react"
 import { useActionState } from "react"
 
+import { SelectField } from "@/components/form/form-field"
 import { FormMessage } from "@/components/form/form-message"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { idleState } from "@/lib/action-state"
 
 import { saveReminderSettings } from "../actions"
+import { DAILY_LIMITS, inQuietHours } from "../logic"
 import type { ReminderSettings } from "../queries"
 
 const REMINDERS = [
@@ -21,6 +24,21 @@ const REMINDERS = [
     key: "evening",
     label: "Evening reflection",
     hint: "An invitation to reflect, only if you haven't yet that day.",
+  },
+  {
+    key: "habits",
+    label: "Habits left today",
+    hint: "Which habits are still open, only if there are any.",
+  },
+  {
+    key: "review",
+    label: "Flashcards due",
+    hint: "When words are ready to review in Languages.",
+  },
+  {
+    key: "weekly",
+    label: "Weekly recap (Sundays)",
+    hint: "What you did this week, to celebrate it.",
   },
 ] as const
 
@@ -38,6 +56,16 @@ export function ReminderForm({
   )
   const values = state.values
   const errors = state.fieldErrors ?? {}
+  // Saved reminders that quiet hours would silence.
+  const quietClashes = REMINDERS.filter(
+    ({ key }) =>
+      settings[`${key}_enabled`] &&
+      inQuietHours(
+        settings[`${key}_time`],
+        settings.quiet_start,
+        settings.quiet_end,
+      ),
+  ).map(({ label }) => label)
 
   return (
     <form action={formAction} className="grid gap-4" noValidate>
@@ -86,6 +114,79 @@ export function ReminderForm({
           </fieldset>
         )
       })}
+      <fieldset className="grid gap-3 rounded-xl border p-3">
+        <legend className="px-1 text-sm font-medium">Keep it calm</legend>
+        <label className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            name="paused"
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+            defaultChecked={values ? values.paused === "on" : settings.paused}
+          />
+          <span className="grid gap-0.5">
+            <span className="text-sm font-medium">Pause all reminders</span>
+            <span className="text-xs text-muted-foreground">
+              Your times are kept for when you turn them back on.
+            </span>
+          </span>
+        </label>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="grid gap-1">
+            <Label htmlFor="quietStart">Quiet from</Label>
+            <Input
+              id="quietStart"
+              name="quietStart"
+              type="time"
+              className="h-10 w-36 md:h-9"
+              defaultValue={values?.quietStart ?? settings.quiet_start ?? ""}
+              aria-invalid={errors.quietStart ? true : undefined}
+            />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="quietEnd">until</Label>
+            <Input
+              id="quietEnd"
+              name="quietEnd"
+              type="time"
+              className="h-10 w-36 md:h-9"
+              defaultValue={values?.quietEnd ?? settings.quiet_end ?? ""}
+              aria-invalid={errors.quietEnd ? true : undefined}
+            />
+          </div>
+          <SelectField
+            name="dailyLimit"
+            label="At most, per day"
+            className="w-32"
+            defaultValue={values?.dailyLimit ?? String(settings.daily_limit)}
+            errors={errors.dailyLimit}
+          >
+            {DAILY_LIMITS.map((n) => (
+              <option key={n} value={String(n)}>
+                {n} reminder{n === 1 ? "" : "s"}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        {(errors.quietStart ?? errors.quietEnd) && (
+          <p className="text-sm text-destructive">
+            {(errors.quietStart ?? errors.quietEnd)![0]}
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground">
+          No reminders during quiet hours (they can run past midnight, e.g.
+          22:00 until 07:00). Leave both empty for none.
+        </p>
+        {quietClashes.length > 0 && (
+          <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+            <TriangleAlert
+              className="mt-0.5 size-4 shrink-0 text-warning"
+              aria-hidden="true"
+            />
+            {quietClashes.join(" and ")} falls in your quiet hours, so it
+            won&apos;t be sent.
+          </p>
+        )}
+      </fieldset>
       <p className="text-xs text-muted-foreground">
         Times are in your timezone ({timezone}). Reminders are sent within a few
         minutes of the time you choose.
@@ -95,7 +196,7 @@ export function ReminderForm({
         className="h-10 justify-self-start px-4"
         disabled={pending}
       >
-        {pending ? "Saving…" : "Save reminder times"}
+        {pending ? "Saving…" : "Save reminder settings"}
       </Button>
     </form>
   )

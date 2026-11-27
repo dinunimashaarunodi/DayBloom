@@ -14,33 +14,37 @@ Anyone can sign up, and each user sees only their own data.
   - Prod auth was pushed from a temporary copy of `config.toml` (`config push --project-ref <prod> --workdir <tmp>`), auth service only.
 - Still waiting on: Resend SMTP (needs a verified domain).
 
-**Phases 16–22 (the free postponed features) are built, verified and live.** Prod has every migration (pushed 2026-11-11). Not yet in prod: the `send-reminders` Edge Function, its secrets and the two Vault secrets (docs/deployment.md 3b), and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel; until then reminders say the browser can't show them. Update this line whenever a phase is completed and verified.
+**Phases 23–27 (motivation: notifications, celebrations, suggestions, garden, onboarding) are in progress; Phases 23–25 are verified on dev.** Prod has every migration up to `20261023062438`; `20261127023104_notification_center` and `20261127024937_more_reminders` are dev-only. Not yet in prod: the `send-reminders` Edge Function, its secrets and Vault secrets (docs/deployment.md 3b), and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel. Update this line whenever a phase is completed and verified.
 
-| Phase | Scope                                                                                                        | Status |
-| ----- | ------------------------------------------------------------------------------------------------------------ | ------ |
-| 0     | Scaffold: Next.js, Tailwind, shadcn, ESLint/Prettier, Vitest, Playwright                                     | ✅     |
-| 1     | Supabase, auth (email confirm, password reset), profiles, RLS, app shell                                     | ✅     |
-| 2     | `lib/dates` timezone utilities and tests                                                                     | ✅     |
-| 3     | Tasks and Today page                                                                                         | ✅     |
-| 4     | Calendar (month/week, one-off events)                                                                        | ✅     |
-| 5     | Day close, review, "Needs a decision" flow, history                                                          | ✅     |
-| 6     | Hardening, custom SMTP, account deletion, privacy page, Vercel deploy                                        | 🚧     |
-| 7     | Finance: expenses, income, categories, monthly analytics (Recharts), budgets                                 | ✅     |
-| 8     | Habits: weekly schedules, check-ins, streaks, 12-week heatmap, Today card                                    | ✅     |
-| 9     | Journal: entries per local day, search, Today card, entries on History days                                  | ✅     |
-| 10    | Focus timer: countdown sessions, today and 7-day totals, Today card                                          | ✅     |
-| 11    | Workouts: log (type, minutes, effort, notes), this week, active-week streak, Today card                      | ✅     |
-| 12    | Goals: milestones checklist, progress, target dates, achieve/archive, Today card                             | ✅     |
-| 13    | Languages: practice log, day streak, vocabulary, flashcard review, Today card                                | ✅     |
-| 14    | Achievements: 19 badges derived from existing data, progress, "New" celebration, Today card                  | ✅     |
-| 15    | Installable PWA: manifest, icons, offline page via service worker, offline banner, install help              | ✅     |
-| 16    | Data export: everything as JSON, seven CSV datasets, from Settings → Your data                               | ✅     |
-| 17    | Repeating tasks: daily, chosen weekdays or monthly; today's copy created lazily; Repeating tab               | ✅     |
-| 18    | Smarter flashcards: Leitner boxes (1/3/7/14/30 days), only due words reviewed, review counts on Today        | ✅     |
-| 19    | Calendar drag-and-drop: move events between days in month and week views (desktop); tasks stay non-draggable | ✅     |
-| 20    | Reminders: opt-in morning plan and evening reflection pushes, per-device opt-in, Edge Function sender        | ✅     |
-| 21    | More than one currency: per-transaction currency, separate totals, no conversion                             | ✅     |
-| 22    | Offline writes: new tasks, task ticks and habit check-ins queue on the device and sync in order              | ✅     |
+| Phase | Scope                                                                                                                                       | Status |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 0     | Scaffold: Next.js, Tailwind, shadcn, ESLint/Prettier, Vitest, Playwright                                                                    | ✅     |
+| 1     | Supabase, auth (email confirm, password reset), profiles, RLS, app shell                                                                    | ✅     |
+| 2     | `lib/dates` timezone utilities and tests                                                                                                    | ✅     |
+| 3     | Tasks and Today page                                                                                                                        | ✅     |
+| 4     | Calendar (month/week, one-off events)                                                                                                       | ✅     |
+| 5     | Day close, review, "Needs a decision" flow, history                                                                                         | ✅     |
+| 6     | Hardening, custom SMTP, account deletion, privacy page, Vercel deploy                                                                       | 🚧     |
+| 7     | Finance: expenses, income, categories, monthly analytics (Recharts), budgets                                                                | ✅     |
+| 8     | Habits: weekly schedules, check-ins, streaks, 12-week heatmap, Today card                                                                   | ✅     |
+| 9     | Journal: entries per local day, search, Today card, entries on History days                                                                 | ✅     |
+| 10    | Focus timer: countdown sessions, today and 7-day totals, Today card                                                                         | ✅     |
+| 11    | Workouts: log (type, minutes, effort, notes), this week, active-week streak, Today card                                                     | ✅     |
+| 12    | Goals: milestones checklist, progress, target dates, achieve/archive, Today card                                                            | ✅     |
+| 13    | Languages: practice log, day streak, vocabulary, flashcard review, Today card                                                               | ✅     |
+| 14    | Achievements: 19 badges derived from existing data, progress, "New" celebration, Today card                                                 | ✅     |
+| 15    | Installable PWA: manifest, icons, offline page via service worker, offline banner, install help                                             | ✅     |
+| 16    | Data export: everything as JSON, seven CSV datasets, from Settings → Your data                                                              | ✅     |
+| 17    | Repeating tasks: daily, chosen weekdays or monthly; today's copy created lazily; Repeating tab                                              | ✅     |
+| 18    | Smarter flashcards: Leitner boxes (1/3/7/14/30 days), only due words reviewed, review counts on Today                                       | ✅     |
+| 19    | Calendar drag-and-drop: move events between days in month and week views (desktop); tasks stay non-draggable                                | ✅     |
+| 20    | Reminders: opt-in morning plan and evening reflection pushes, per-device opt-in, Edge Function sender                                       | ✅     |
+| 21    | More than one currency: per-transaction currency, separate totals, no conversion                                                            | ✅     |
+| 22    | Offline writes: new tasks, task ticks and habit check-ins queue on the device and sync in order                                             | ✅     |
+| 23    | Notification controls (pause, quiet hours, daily limit) and the in-app bell                                                                 | ✅     |
+| 24    | Celebrations (all done today, streak milestones, goal achieved) and reminders for habits left, flashcards due, weekly recap, focus complete | ✅     |
+| 25    | Ideas for today (personal suggestions, "Not today") and Your patterns on History                                                            | ✅     |
+| 26–27 | Growth garden and Bloom report → welcome flow and simpler menu                                                                              |        |
 
 Still postponed: Google Calendar sync (free, but needs the user to create Google OAuth credentials), Resend SMTP (needs a domain), leaked-password protection (paid Supabase plan).
 
@@ -184,6 +188,10 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
 - **Reminders** (`features/reminders`, `supabase/functions/send-reminders`): opt-in, off by default; morning plan and evening reflection (only if today isn't reviewed).
   - pg_cron (`daybloom-send-reminders`, every 5 min) → `private.send_reminders()` → Edge Function (shared `REMINDERS_SECRET`, `--no-verify-jwt`) → `claim_due_reminders()` (service role only). Claiming marks the day as sent first, so nothing goes out twice; reminders over 2 hours late are skipped.
   - The service-role key stays in Supabase (function secret `SERVICE_KEY`), never in Vercel. Endpoints the push service reports as gone (404/410) are deleted.
+  - Controls on `reminder_settings`: `paused`, quiet hours (`in_quiet_hours()`, may wrap past midnight; `inQuietHours()` mirrors it, DB-tested) and `daily_limit` (counted in `sent_on`/`sent_count`, morning first).
+  - Kinds, in daily-limit priority: morning, evening, habits (open habits), review (words due), weekly (Sundays). One with nothing to say isn't sent and doesn't use the limit. Messages come from `private.*_message()` functions.
+  - Focus completions: a push only (no bell entry, outside the limit) when a session runs to its end; `focus_sessions.notified_at` marks it. Achieving a goal adds a bell entry (trigger).
+  - Every claimed reminder is also written to `notifications`, the in-app list behind the bell (`features/notifications`), so it works without push. Only the server inserts notifications; users read, mark read (`read_at`) and delete.
   - A shared device only gets the reminders of the account that subscribed it last. Headless test browsers can't subscribe to real push, so E2E covers settings; DB tests cover the claim rules.
 
 ## Database and Supabase security rules
@@ -219,6 +227,7 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
   - If a login points at a deleted account, `getProfile()` redirects to `/auth/signout`. That route signs out only if the profile is really gone.
 - **Security headers** (`next.config.ts`): framing, base, form and object CSP, HSTS, `nosniff`, referrer and permissions policies (microphone allowed for this site only, for voice typing).
   - A script CSP is deliberately off: nonces would force dynamic rendering.
+- **Network:** direct Postgres connections from the dev machine sometimes time out (the DB host is IPv6-only). Then apply a dev migration with `npx supabase db query --linked --file` (via the API), wrapping it with a `supabase_migrations.schema_migrations` insert in one transaction.
 - **Deployment:** see `docs/deployment.md`.
   - Prod is its own Supabase project, with auth URLs set in its dashboard (never `config push` to prod).
   - Vercel gets only the three `NEXT_PUBLIC_*` variables (Supabase URL, publishable key, VAPID public key).
@@ -265,12 +274,15 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
   - Single-column grids widen at `sm`/`lg`; touch targets are 36–40px or more; no horizontal page scrolling (the screenshot QA script checks `scrollWidth`).
 - **Today:** a gradient hero (greeting, task progress ring, today's numbers, one suggested next step from `features/today/logic.ts`), quick actions, the plan and side cards, then "Across your life" module cards and the reflection.
   - Show only real data. Every module card links somewhere real; never add placeholder statistics.
+  - "Ideas for today" (`features/today/suggestions.ts`, data gathered in `(app)/today/today-ideas.tsx`): at most 3 rule-based ideas from the user's own data, each with one action; "Not today" hides one for the day (per device). Never suggest postponing; a task that keeps moving gets "a smaller first step".
+  - "Your patterns" on History (`features/today/insights.ts`): only with enough data, and only encouraging observations.
 - **Charts** (Recharts):
   - Follow the dataviz skill: one series per chart (no legend), bars at most 24px with 4px rounded data-ends, hairline solid gridlines.
   - Text uses text tokens, every bar gets a hover tooltip, and each chart has an `sr-only` table of its data.
   - Expense bars use `--chart-expense`, checked at 3:1 against the card in both themes by `scripts/check-contrast.mjs`. Check any new chart colour the same way.
 - **Typography:** Geist. Page titles are `text-2xl sm:text-3xl font-semibold tracking-tight`; section and card titles are `font-semibold`.
 - **Motion:**
+  - Celebrations (`components/celebration.tsx`): `useCelebrate()` or `<CelebrateOnce onceKey>` show confetti and a bloom message (confetti skipped under reduced motion). Only for real progress: all of today's tasks done (once a day), habit streaks of 7/30/100/365, a goal achieved.
   - Short and subtle: pages fade and rise in (`(app)/template.tsx`), cards lift on hover, 200–500ms fades and zooms via `tw-animate-css`, small celebrations when finishing things.
   - Everything is disabled under `prefers-reduced-motion` in `globals.css`.
 - **Accessibility:**

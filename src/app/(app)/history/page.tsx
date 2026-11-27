@@ -13,6 +13,8 @@ import { historyCursorSchema } from "@/features/days/schema"
 import { formatLocalDate } from "@/lib/dates/local-date"
 import { cn } from "@/lib/utils"
 
+import { Patterns } from "./patterns"
+
 export const metadata: Metadata = { title: "History" }
 
 export default function HistoryPage({ searchParams }: PageProps<"/history">) {
@@ -47,6 +49,11 @@ async function HistoryList({
 
   return (
     <div className="grid gap-4">
+      {!before && (
+        <Suspense fallback={null}>
+          <Patterns days={days} />
+        </Suspense>
+      )}
       <ul aria-label="Past days" className="divide-y overflow-hidden surface">
         {days.map((day) => {
           const mood = moodFor(day.mood)
