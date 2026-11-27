@@ -1,6 +1,7 @@
 import { CalendarClock, Leaf, Sun } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
 import { CelebrateOnce } from "@/components/celebration"
@@ -47,6 +48,7 @@ import {
 import { TodayWorkoutsCard } from "@/features/workouts/components/today-workouts-card"
 import { formatLongDate, localHour } from "@/lib/dates/timezone"
 import { formatMinutes } from "@/lib/duration"
+import type { ModuleKey } from "@/lib/modules"
 
 export const metadata: Metadata = { title: "Today" }
 
@@ -54,13 +56,13 @@ const UPCOMING_PREVIEW = 4
 
 /** The cards that summarise each module (each loads its own data). */
 const MODULE_CARDS = [
-  ["spending", SpendingCard],
+  ["finance", SpendingCard],
   ["workouts", TodayWorkoutsCard],
   ["goals", TodayGoalsCard],
   ["languages", TodayLanguagesCard],
   ["journal", TodayJournalCard],
   ["achievements", TodayAchievementsCard],
-] as const
+] as const satisfies readonly (readonly [ModuleKey, unknown])[]
 
 export default function TodayPage() {
   return (
@@ -79,6 +81,11 @@ async function Today() {
     // Today's repeating tasks must exist before the task lists load.
     ensureRepeatingTasks(),
   ])
+  // New accounts see the welcome flow once (finishing or skipping it ends that).
+  if (profile.onboardedAt === null) redirect("/welcome")
+  const hidden = profile.hiddenModules
+  const shows = (area: ModuleKey) => !hidden.includes(area)
+  const moduleCards = MODULE_CARDS.filter(([area]) => shows(area))
   const [{ overdue, planned, done }, events, day, upcoming, { habits }, focus] =
     await Promise.all([
       getTodayTasks(),
@@ -139,9 +146,9 @@ async function Today() {
         nextStep={nextStep}
       />
 
-      <QuickActions />
+      <QuickActions hidden={hidden} />
       <Suspense fallback={null}>
-        <TodayIdeas today={today} />
+        <TodayIdeas today={today} hidden={hidden} />
       </Suspense>
 
       {overdue.length > 0 && (
@@ -195,12 +202,16 @@ async function Today() {
           <Suspense fallback={<Skeleton className="h-44 rounded-xl" />}>
             <GardenCard />
           </Suspense>
-          <Suspense fallback={<Skeleton className="h-32 rounded-xl" />}>
-            <TodayHabitsCard />
-          </Suspense>
-          <Suspense fallback={<Skeleton className="h-28 rounded-xl" />}>
-            <TodayFocusCard />
-          </Suspense>
+          {shows("habits") && (
+            <Suspense fallback={<Skeleton className="h-32 rounded-xl" />}>
+              <TodayHabitsCard />
+            </Suspense>
+          )}
+          {shows("focus") && (
+            <Suspense fallback={<Skeleton className="h-28 rounded-xl" />}>
+              <TodayFocusCard />
+            </Suspense>
+          )}
           <DashboardCard
             title="Schedule"
             icon={CalendarClock}
@@ -277,22 +288,24 @@ async function Today() {
         </aside>
       </div>
 
-      <Section
-        id="life"
-        title="Across your life"
-        description="A glance at everything else you're growing."
-      >
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {MODULE_CARDS.map(([key, Card]) => (
-            <Suspense
-              key={key}
-              fallback={<Skeleton className="h-32 rounded-xl" />}
-            >
-              <Card />
-            </Suspense>
-          ))}
-        </div>
-      </Section>
+      {moduleCards.length > 0 && (
+        <Section
+          id="life"
+          title="Across your life"
+          description="A glance at everything else you're growing."
+        >
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {moduleCards.map(([key, Card]) => (
+              <Suspense
+                key={key}
+                fallback={<Skeleton className="h-32 rounded-xl" />}
+              >
+                <Card />
+              </Suspense>
+            ))}
+          </div>
+        </Section>
+      )}
 
       <div id="reflect" className="scroll-mt-24">
         <DashboardCard title="Reflect on your day" icon={Leaf} accent="mint">

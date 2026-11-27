@@ -9,6 +9,7 @@ import {
 import Link from "next/link"
 
 import { ACCENT_CHIP, type Accent } from "@/components/accent"
+import { isHiddenHref } from "@/lib/modules"
 import { cn } from "@/lib/utils"
 
 const ACTIONS: {
@@ -30,12 +31,18 @@ const ACTIONS: {
 ]
 
 /** Shortcuts to the most common actions. Every one goes somewhere real. */
-export function QuickActions() {
+export function QuickActions({
+  hidden = [],
+}: {
+  /** Areas the person hid: their shortcuts are left out. */
+  hidden?: readonly string[]
+}) {
+  const actions = ACTIONS.filter((a) => !isHiddenHref(a.href, hidden))
   return (
     <nav aria-label="Quick actions" className="min-w-0">
       {/* A swipeable row on phones, a grid from tablet width up. */}
       <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
-        {ACTIONS.map(({ href, label, icon: Icon, accent }) => (
+        {actions.map(({ href, label, icon: Icon, accent }) => (
           <li key={href} className="shrink-0 snap-start">
             <Link
               href={href}

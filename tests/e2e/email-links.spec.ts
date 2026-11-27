@@ -29,8 +29,9 @@ test("a signup confirmation link signs you in on any device", async ({
   if (error) throw error
   try {
     await page.goto(data.properties.action_link)
-    await expect(page).toHaveURL(/\/today$/)
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Kavi")
+    // A brand-new account is welcomed once, by name.
+    await expect(page).toHaveURL(/\/welcome$/)
+    await expect(page.getByText("Welcome, Kavi!")).toBeVisible()
   } finally {
     await adminClient().auth.admin.deleteUser(data.user.id)
   }

@@ -30,8 +30,14 @@ export function anonClient(): SupabaseClient<Database> {
 export type TestUser = { id: string; email: string; password: string }
 
 /** Creates a confirmed user (no email is sent). Remember to call deleteTestUser. */
+/**
+ * A throwaway user. Like an existing user, it has already been welcomed
+ * unless `welcomed: false` (then it's sent to /welcome once, like a new
+ * signup).
+ */
 export async function createTestUser(
   metadata: Record<string, string> = {},
+  { welcomed = true }: { welcomed?: boolean } = {},
 ): Promise<TestUser> {
   const email = `daybloom-test-${randomUUID()}@example.com`
   const password = `Bloom-${randomUUID()}-9`
@@ -43,6 +49,13 @@ export async function createTestUser(
   })
   if (error || !data.user)
     throw error ?? new Error("createUser returned no user")
+  if (welcomed) {
+    const { error: welcomeError } = await adminClient()
+      .from("profiles")
+      .update({ onboarded_at: new Date().toISOString() })
+      .eq("user_id", data.user.id)
+    if (welcomeError) throw welcomeError
+  }
   return { id: data.user.id, email, password }
 }
 

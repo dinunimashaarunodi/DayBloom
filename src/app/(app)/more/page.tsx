@@ -1,9 +1,13 @@
 import { ChevronRight } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { Suspense } from "react"
 
 import { PageHeader } from "@/components/layout/page-header"
 import { MORE_ITEMS } from "@/components/layout/nav-items"
+import { Skeleton } from "@/components/ui/skeleton"
+import { getProfile } from "@/features/profile/queries"
+import { isHiddenHref } from "@/lib/modules"
 
 export const metadata: Metadata = { title: "More" }
 
@@ -15,6 +19,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/achievements": "Badges for the progress you make",
   "/journal": "Private notes and reflections",
   "/history": "Your past days at a glance",
+  "/report": "Your month, in highlights",
   "/settings": "Profile, timezone, appearance and account",
 }
 
@@ -23,8 +28,22 @@ export default function MorePage() {
   return (
     <>
       <PageHeader title="More" />
+      <Suspense fallback={<Skeleton className="h-96" />}>
+        <MoreList />
+      </Suspense>
+    </>
+  )
+}
+
+async function MoreList() {
+  const { hiddenModules } = await getProfile()
+  const items = MORE_ITEMS.filter(
+    (item) => !isHiddenHref(item.href, hiddenModules),
+  )
+  return (
+    <div className="grid gap-3">
       <ul aria-label="More pages" className="divide-y overflow-hidden surface">
-        {MORE_ITEMS.map(({ href, label, icon: Icon }) => (
+        {items.map(({ href, label, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}
@@ -49,6 +68,17 @@ export default function MorePage() {
           </li>
         ))}
       </ul>
-    </>
+      {hiddenModules.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          Some areas are hidden.{" "}
+          <Link
+            href="/settings"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Choose your areas in Settings
+          </Link>
+        </p>
+      )}
+    </div>
   )
 }

@@ -6,6 +6,7 @@ import {
   formatLocalDate,
   type LocalDate,
 } from "@/lib/dates/local-date"
+import type { ModuleKey } from "@/lib/modules"
 
 export type SuggestionKind =
   | "workout"
@@ -16,6 +17,29 @@ export type SuggestionKind =
   | "streak"
   | "journal"
   | "focus"
+
+/** The optional area each kind belongs to (tasks always show). */
+const KIND_AREA: Record<SuggestionKind, ModuleKey | null> = {
+  workout: "workouts",
+  goal: "goals",
+  budget: "finance",
+  moved: null,
+  words: "languages",
+  streak: "habits",
+  journal: "journal",
+  focus: "focus",
+}
+
+/** Leaves out ideas from areas the person hid. */
+function withoutHidden(
+  ideas: Suggestion[],
+  hidden: readonly ModuleKey[],
+): Suggestion[] {
+  return ideas.filter((idea) => {
+    const area = KIND_AREA[idea.kind]
+    return area === null || !hidden.includes(area)
+  })
+}
 
 export type Suggestion = {
   /** Stable id, so "Not today" can hide it for the rest of the day. */
@@ -47,6 +71,8 @@ export type SuggestionInput = {
   /** Last day with a journal entry / focus session (null = never). */
   lastJournal: LocalDate | null
   lastFocus: LocalDate | null
+  /** Areas the person hid: no ideas from them. */
+  hidden?: readonly ModuleKey[]
 }
 
 /** At most this many ideas at once: a few good ones beat a long list. */
@@ -175,5 +201,5 @@ export function buildSuggestions(input: SuggestionInput): Suggestion[] {
     })
   }
 
-  return ideas.slice(0, MAX_SUGGESTIONS)
+  return withoutHidden(ideas, input.hidden ?? []).slice(0, MAX_SUGGESTIONS)
 }

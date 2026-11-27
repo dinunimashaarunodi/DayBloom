@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { SignOutButton } from "@/features/auth/components/sign-out-button"
 import { NotificationBellLoader } from "@/features/notifications/components/notification-bell-loader"
 import { UserSummary } from "@/features/profile/components/user-summary"
+import { getProfile } from "@/features/profile/queries"
 import { cn } from "@/lib/utils"
 
 /**
@@ -42,7 +43,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Suspense
               fallback={<MainNavLinks variant="sidebar" pathname={null} />}
             >
-              <MainNav variant="sidebar" />
+              <AreaNav variant="sidebar" />
             </Suspense>
           </nav>
           <div className="grid shrink-0 gap-2">
@@ -94,10 +95,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-2xl border glass px-1 py-1 shadow-lift md:hidden"
         >
           <Suspense fallback={<MainNavLinks variant="tabs" pathname={null} />}>
-            <MainNav variant="tabs" />
+            <AreaNav variant="tabs" />
           </Suspense>
         </nav>
       </div>
     </CelebrationProvider>
   )
+}
+
+/** The menu without the areas this person hid. */
+async function AreaNav({ variant }: { variant: "sidebar" | "tabs" }) {
+  const { hiddenModules } = await getProfile()
+  return <MainNav variant={variant} hidden={hiddenModules} />
 }

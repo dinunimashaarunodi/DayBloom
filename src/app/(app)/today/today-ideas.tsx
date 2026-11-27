@@ -17,6 +17,7 @@ import { IdeasList } from "@/features/today/components/ideas-list"
 import { buildSuggestions } from "@/features/today/suggestions"
 import { getWorkoutDays } from "@/features/workouts/queries"
 import { startOfMonth, type LocalDate } from "@/lib/dates/local-date"
+import type { ModuleKey } from "@/lib/modules"
 
 /** This month's budgets with what's been spent, in the main currency. */
 async function budgetSnapshot(today: LocalDate) {
@@ -46,7 +47,13 @@ async function budgetSnapshot(today: LocalDate) {
 }
 
 /** Gathers the data behind "Ideas for today" (reads only). */
-export async function TodayIdeas({ today }: { today: LocalDate }) {
+export async function TodayIdeas({
+  today,
+  hidden,
+}: {
+  today: LocalDate
+  hidden: readonly ModuleKey[]
+}) {
   const [
     { overdue, planned },
     { habits },
@@ -88,6 +95,7 @@ export async function TodayIdeas({ today }: { today: LocalDate }) {
       }),
     lastJournal: journal.entries[0]?.local_date ?? null,
     lastFocus,
+    hidden,
   })
 
   return <IdeasList ideas={ideas} today={today} />

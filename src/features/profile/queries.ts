@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { cache } from "react"
 
 import { getCurrentUser } from "@/lib/auth/session"
+import { isModuleKey, type ModuleKey } from "@/lib/modules"
 import { createClient } from "@/lib/supabase/server"
 
 export type Profile = {
@@ -13,6 +14,10 @@ export type Profile = {
   timezone: string
   /** ISO 4217 code for finance, or null until finance is set up. */
   currency: string | null
+  /** When the welcome flow was finished or skipped; null shows it once. */
+  onboardedAt: string | null
+  /** Optional areas hidden from the menu and Today. */
+  hiddenModules: ModuleKey[]
 }
 
 /** The signed-in user's profile. Cached per request. */
@@ -21,7 +26,7 @@ export const getProfile = cache(async (): Promise<Profile> => {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("profiles")
-    .select("display_name, timezone, currency")
+    .select("display_name, timezone, currency, onboarded_at, hidden_modules")
     .eq("user_id", user.id)
     .maybeSingle()
 
@@ -35,5 +40,7 @@ export const getProfile = cache(async (): Promise<Profile> => {
     displayName: data.display_name,
     timezone: data.timezone,
     currency: data.currency,
+    onboardedAt: data.onboarded_at,
+    hiddenModules: data.hidden_modules.filter(isModuleKey),
   }
 })

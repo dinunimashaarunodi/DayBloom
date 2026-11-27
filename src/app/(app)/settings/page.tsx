@@ -19,6 +19,7 @@ import { ExportData } from "@/features/export/components/export-data"
 import { DevicePush } from "@/features/reminders/components/device-push"
 import { ReminderForm } from "@/features/reminders/components/reminder-form"
 import { getReminders } from "@/features/reminders/queries"
+import { AreasForm } from "@/features/profile/components/areas-form"
 import { ProfileForm } from "@/features/profile/components/profile-form"
 import { getProfile } from "@/features/profile/queries"
 import { listTimeZones } from "@/lib/dates/timezone"
@@ -42,6 +43,23 @@ export default function SettingsPage() {
           <CardContent>
             <Suspense fallback={<Skeleton className="h-40" />}>
               <ProfileSection />
+            </Suspense>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Your areas</h2>
+            </CardTitle>
+            <CardDescription>
+              Keep the menu and Today simple: show only what you use. Hidden
+              areas keep their data, and you can show them again any time.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Suspense fallback={<Skeleton className="h-48" />}>
+              <AreasSection />
             </Suspense>
           </CardContent>
         </Card>
@@ -157,6 +175,11 @@ async function ProfileSection() {
       timezones={listTimeZones(profile.timezone)}
     />
   )
+}
+
+async function AreasSection() {
+  const { hiddenModules } = await getProfile()
+  return <AreasForm hidden={hiddenModules} />
 }
 
 async function AccountEmail() {

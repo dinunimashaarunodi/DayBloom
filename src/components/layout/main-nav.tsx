@@ -11,6 +11,7 @@ import {
   NAV_ITEMS,
   type NavItem,
 } from "@/components/layout/nav-items"
+import { isHiddenHref } from "@/lib/modules"
 import { cn } from "@/lib/utils"
 
 const TAB_ITEMS = [
@@ -27,8 +28,16 @@ type Variant = "sidebar" | "tabs"
  * Grouped list in the desktop sidebar, floating tab bar on mobile.
  * Reads the URL, so render it inside <Suspense> with MainNavLinks as the fallback.
  */
-export function MainNav({ variant }: { variant: Variant }) {
-  return <MainNavLinks variant={variant} pathname={usePathname()} />
+export function MainNav({
+  variant,
+  hidden,
+}: {
+  variant: Variant
+  hidden?: readonly string[]
+}) {
+  return (
+    <MainNavLinks variant={variant} pathname={usePathname()} hidden={hidden} />
+  )
 }
 
 function activeFor(item: NavItem, pathname: string | null) {
@@ -45,14 +54,24 @@ function activeFor(item: NavItem, pathname: string | null) {
 export function MainNavLinks({
   variant,
   pathname,
+  hidden = [],
 }: {
   variant: Variant
   pathname: string | null
+  /** Optional areas the person chose to hide (profiles.hidden_modules). */
+  hidden?: readonly string[]
 }) {
+  const shown = (item: NavItem) => !isHiddenHref(item.href, hidden)
   if (variant === "tabs") {
+    const tabs = TAB_ITEMS.filter(shown)
     return (
-      <ul className="grid grid-cols-6">
-        {TAB_ITEMS.map((item) => {
+      <ul
+        className="grid"
+        style={{
+          gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`,
+        }}
+      >
+        {tabs.map((item) => {
           const active = activeFor(item, pathname)
           const Icon = item.icon
           return (
@@ -87,7 +106,10 @@ export function MainNavLinks({
   return (
     <div className="grid gap-4">
       {NAV_GROUPS.map((group) => {
-        const items = NAV_ITEMS.filter((item) => item.group === group.id)
+        const items = NAV_ITEMS.filter(
+          (item) => item.group === group.id && shown(item),
+        )
+        if (items.length === 0) return null
         return (
           <div key={group.id} className="grid gap-1">
             <p
