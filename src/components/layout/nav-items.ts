@@ -8,6 +8,7 @@ import {
   NotebookPen,
   Repeat,
   Settings,
+  Sprout,
   Sun,
   Target,
   Timer,
@@ -61,6 +62,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { href: "/journal", label: "Journal", icon: NotebookPen, group: "life" },
   { href: "/history", label: "History", icon: History, group: "life" },
+  { href: "/report", label: "Bloom report", icon: Sprout, group: "life" },
   { href: "/settings", label: "Settings", icon: Settings, group: "you" },
 ]
 

@@ -72,6 +72,11 @@ test("past days are closed into history with a frozen snapshot", async ({
     .eq("title", "Write report")
     .single()
 
+  // The sidebar prefetches History as soon as Today shows; reload so that
+  // happens after yesterday's tasks exist (past days only change at midnight
+  // in real use, never under an open page).
+  await page.reload()
+
   // History is in the sidebar; on mobile it's listed on the More tab.
   const nav = page.getByRole("navigation", { name: "Main" })
   if (isMobile) {

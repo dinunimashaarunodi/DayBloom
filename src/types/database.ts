@@ -921,6 +921,11 @@ export type Database = {
           target: number
         }[]
       }
+      my_active_days: {
+        Args: { from_day: string; to_day: string }
+        Returns: string[]
+      }
+      my_month_report: { Args: { month_start: string }; Returns: Json }
       reorder_tasks: { Args: { task_ids: string[] }; Returns: undefined }
       review_word: {
         Args: { remembered: boolean; word_id: string }

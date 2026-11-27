@@ -1,4 +1,4 @@
-import { History } from "lucide-react"
+import { History, Sprout } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
@@ -23,6 +23,15 @@ export default function HistoryPage({ searchParams }: PageProps<"/history">) {
       <PageHeader
         title="History"
         description="Look back on the days you've lived and what you achieved."
+        actions={
+          <Link
+            href="/report"
+            className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
+          >
+            <Sprout className="size-4" aria-hidden="true" />
+            Bloom report
+          </Link>
+        }
       />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <HistoryList searchParams={searchParams} />
@@ -40,10 +49,15 @@ async function HistoryList({
 
   if (days.length === 0) {
     return (
-      <EmptyState icon={History} title="No past days yet">
-        Each day is saved here after midnight, with what you planned, what you
-        finished and your reflection.
-      </EmptyState>
+      <div className="grid gap-4">
+        <Suspense fallback={null}>
+          <Patterns days={days} />
+        </Suspense>
+        <EmptyState icon={History} title="No past days yet">
+          Each day is saved here after midnight, with what you planned, what you
+          finished and your reflection.
+        </EmptyState>
+      </div>
     )
   }
 

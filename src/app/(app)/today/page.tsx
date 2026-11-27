@@ -17,6 +17,7 @@ import { SpendingCard } from "@/features/finance/components/spending-card"
 import { dailyMinutes } from "@/features/focus/logic"
 import { TodayFocusCard } from "@/features/focus/components/today-focus-card"
 import { getFocusOverview } from "@/features/focus/queries"
+import { GardenCard } from "@/features/garden/components/garden-card"
 import { TodayGoalsCard } from "@/features/goals/components/today-goals-card"
 import { TodayHabitsCard } from "@/features/habits/components/today-habits-card"
 import { isScheduled } from "@/features/habits/logic"
@@ -191,6 +192,9 @@ async function Today() {
         </div>
 
         <aside className="grid content-start gap-4 md:gap-6">
+          <Suspense fallback={<Skeleton className="h-44 rounded-xl" />}>
+            <GardenCard />
+          </Suspense>
           <Suspense fallback={<Skeleton className="h-32 rounded-xl" />}>
             <TodayHabitsCard />
           </Suspense>

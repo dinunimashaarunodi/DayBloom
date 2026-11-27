@@ -14,7 +14,7 @@ Anyone can sign up, and each user sees only their own data.
   - Prod auth was pushed from a temporary copy of `config.toml` (`config push --project-ref <prod> --workdir <tmp>`), auth service only.
 - Still waiting on: Resend SMTP (needs a verified domain).
 
-**Phases 23–27 (motivation: notifications, celebrations, suggestions, garden, onboarding) are in progress; Phases 23–25 are verified on dev.** Prod has every migration up to `20261023062438`; `20261127023104_notification_center` and `20261127024937_more_reminders` are dev-only. Not yet in prod: the `send-reminders` Edge Function, its secrets and Vault secrets (docs/deployment.md 3b), and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel. Update this line whenever a phase is completed and verified.
+**Phases 23–27 (motivation: notifications, celebrations, suggestions, garden, onboarding) are in progress; Phases 23–26 are verified on dev.** Prod has every migration up to `20261023062438`; `20261127023104_notification_center`, `20261127024937_more_reminders` and `20261127051425_garden_and_report` are dev-only. Not yet in prod: the `send-reminders` Edge Function, its secrets and Vault secrets (docs/deployment.md 3b), and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel. Update this line whenever a phase is completed and verified.
 
 | Phase | Scope                                                                                                                                       | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -44,7 +44,8 @@ Anyone can sign up, and each user sees only their own data.
 | 23    | Notification controls (pause, quiet hours, daily limit) and the in-app bell                                                                 | ✅     |
 | 24    | Celebrations (all done today, streak milestones, goal achieved) and reminders for habits left, flashcards due, weekly recap, focus complete | ✅     |
 | 25    | Ideas for today (personal suggestions, "Not today") and Your patterns on History                                                            | ✅     |
-| 26–27 | Growth garden and Bloom report → welcome flow and simpler menu                                                                              |        |
+| 26    | Growth garden on Today (grows with active days, never wilts) and the monthly Bloom report (`/report`)                                       | ✅     |
+| 27    | Welcome flow and simpler menu                                                                                                               |        |
 
 Still postponed: Google Calendar sync (free, but needs the user to create Google OAuth credentials), Resend SMTP (needs a domain), leaked-password protection (paid Supabase plan).
 
@@ -276,6 +277,9 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
   - Show only real data. Every module card links somewhere real; never add placeholder statistics.
   - "Ideas for today" (`features/today/suggestions.ts`, data gathered in `(app)/today/today-ideas.tsx`): at most 3 rule-based ideas from the user's own data, each with one action; "Not today" hides one for the day (per device). Never suggest postponing; a task that keeps moving gets "a smaller first step".
   - "Your patterns" on History (`features/today/insights.ts`): only with enough data, and only encouraging observations.
+  - Growth garden and Bloom report (`features/garden`): `my_active_days(from, to)` and `my_month_report(month)` (SQL, SECURITY INVOKER, profile timezone) are the only source. An active day has a finished task, check-in, workout, focus session, journal entry, reflection or practice.
+    - `gardenStage()` maps active days in the last 28 to seed → sprout → growing → budding → in full bloom. It never wilts or shows loss.
+    - `/report?month=YYYY-MM` (no future months) shows only cards for what happened (`reportCards()`), in a scroll-snap carousel with arrow buttons.
 - **Charts** (Recharts):
   - Follow the dataviz skill: one series per chart (no legend), bars at most 24px with 4px rounded data-ends, hairline solid gridlines.
   - Text uses text tokens, every bar gets a hover tooltip, and each chart has an `sr-only` table of its data.
@@ -339,6 +343,7 @@ If PowerShell blocks npm with "running scripts is disabled", run:
      - `signedInClient()` reuses one session per user and waits out a rate limit instead of failing.
      - A sudden wave of `fetch failed` errors at test setup means the network dropped. Check connectivity, then rerun.
    - In E2E tests, after navigating, wait for the new page's heading before filling fields: the previous page stays visible until the new one renders, and a field with the same label there gets filled instead.
+   - The desktop sidebar's links are prefetched as soon as a page shows. A test that changes data and then clicks a sidebar link may briefly see the prefetched (older) page: reload first, or wait for the new data.
    - In E2E tests, prefer `getByRole` selectors. Cache Components keeps visited pages in the DOM, hidden, and `getByLabel`/`getByText` can match those hidden copies.
    - Any client component that uses `usePathname`, `useSearchParams` or similar URL hooks must render inside `<Suspense>`.
    - Client controls that call server actions (checkboxes, buttons) must be disabled while their transition is pending.

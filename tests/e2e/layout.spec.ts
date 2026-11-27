@@ -22,6 +22,7 @@ const APP_PAGES = [
   "/journal",
   "/journal/new",
   "/history",
+  "/report",
   "/settings",
   "/more",
 ]
