@@ -43,7 +43,8 @@ export default function PrivacyPage() {
             <li>
               <strong>Your settings:</strong> your timezone, so your day starts
               and ends at your midnight, your currency if you use Finance, which
-              areas you chose to hide, and when you finished the welcome steps.
+              areas you chose to hide, when you finished the welcome steps, and
+              whether AI helpers are on.
             </li>
             <li>
               <strong>What you create:</strong> tasks and repeating tasks,
@@ -51,8 +52,9 @@ export default function PrivacyPage() {
               the daily history built from them, income and expenses with their
               categories and budgets, habits with their check-ins, focus
               sessions, workouts, goals with their milestones, language practice
-              and vocabulary, and journal entries. Deleting a journal entry
-              removes it immediately.
+              and vocabulary, journal entries, and monthly reflections you ask
+              the AI helper to write. Deleting a journal entry removes it
+              immediately.
             </li>
             <li>
               <strong>On your device:</strong> your theme choice, (if you
@@ -64,6 +66,10 @@ export default function PrivacyPage() {
             <li>
               <strong>Achievements:</strong> worked out from the data above; we
               only store which unlocked achievements you have already seen.
+            </li>
+            <li>
+              <strong>AI usage:</strong> if you use AI helpers, the time and
+              kind of each request (not what was sent), for the daily limit.
             </li>
           </ul>
         </PrivacySection>
@@ -114,6 +120,42 @@ export default function PrivacyPage() {
             Google for Chrome, or Apple for Safari) and gives us back the text.
             DayBloom never receives or stores the audio, only the words you
             choose to save in your entry.
+          </p>
+        </PrivacySection>
+
+        <PrivacySection title="AI helpers">
+          <p>
+            AI helpers are off unless you turn them on in Settings. They use
+            Claude, an AI model run by Anthropic. Something is sent to Anthropic
+            only when you press a helper&apos;s button, and only what that
+            helper needs:
+          </p>
+          <ul className="grid list-disc gap-1.5 pl-5">
+            <li>
+              <strong>Tell DayBloom</strong> (Today): the note you typed,
+              today&apos;s date and the names of your finance categories and
+              languages.
+            </li>
+            <li>
+              <strong>Language coach</strong> (Journal): the text of the entry
+              you&apos;re writing and the name of the language to check.
+            </li>
+            <li>
+              <strong>Plan my day</strong> (Today): the titles and priorities of
+              today&apos;s tasks, today&apos;s events and the habits still to
+              do.
+            </li>
+            <li>
+              <strong>Your month, in words</strong> (Bloom report): that
+              month&apos;s totals (for example tasks finished, check-ins and
+              your most kept habit). The reflection is saved so you can read it
+              again; you can remove it at any time.
+            </li>
+          </ul>
+          <p>
+            Nothing is added or changed until you confirm it. We keep a count of
+            your AI requests for each day (not their content) to apply a daily
+            limit.
           </p>
         </PrivacySection>
 

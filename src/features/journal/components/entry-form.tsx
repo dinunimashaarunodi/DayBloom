@@ -29,6 +29,7 @@ export function EntryForm({
   title = "",
   body = "",
   languages = [],
+  coach,
 }: {
   action: EntryAction
   submitLabel: string
@@ -40,6 +41,8 @@ export function EntryForm({
   body?: string
   /** Languages the person is learning, offered first for voice typing. */
   languages?: DictationLanguage[]
+  /** Optional helper shown under the text (the AI language coach). */
+  coach?: React.ReactNode
 }) {
   const [state, formAction, pending] = useActionState(action, idleState)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
@@ -99,6 +102,7 @@ export function EntryForm({
         )}
       </div>
       <Dictation onText={addSpoken} suggested={languages} />
+      {coach}
       <Button
         type="submit"
         className="h-10 justify-self-start px-4"

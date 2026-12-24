@@ -36,6 +36,9 @@ import {
   getTodayTasks,
   getUserToday,
 } from "@/features/tasks/queries"
+import { DayPlanner } from "@/features/assistant/components/day-planner"
+import { QuickAddAssistant } from "@/features/assistant/components/quick-add-assistant"
+import { PLAN_MIN_TASKS } from "@/features/assistant/plan"
 import { QuickActions } from "@/features/today/components/quick-actions"
 
 import { TodayIdeas } from "./today-ideas"
@@ -146,6 +149,7 @@ async function Today() {
         nextStep={nextStep}
       />
 
+      {profile.aiEnabled && <QuickAddAssistant today={today} />}
       <QuickActions hidden={hidden} />
       <Suspense fallback={null}>
         <TodayIdeas today={today} hidden={hidden} />
@@ -167,6 +171,9 @@ async function Today() {
             <div id="quick-add" className="scroll-mt-24">
               <QuickAddTask fixedDueDate={today} />
             </div>
+            {profile.aiEnabled && planned.length >= PLAN_MIN_TASKS && (
+              <DayPlanner />
+            )}
             {planned.length > 0 ? (
               <TaskList
                 label="Today"

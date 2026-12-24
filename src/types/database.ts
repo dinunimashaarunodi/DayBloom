@@ -20,6 +20,7 @@ export type Database = {
           seen_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           seen_at?: string
@@ -28,6 +29,31 @@ export type Database = {
         Update: {
           code?: string
           seen_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_requests: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          local_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          local_date?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          local_date?: string
           user_id?: string
         }
         Relationships: []
@@ -43,6 +69,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_minor?: number | null
           category_id?: string | null
@@ -89,6 +116,7 @@ export type Database = {
           user_id: string
           wins: string | null
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           created_at?: string
@@ -136,6 +164,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           all_day?: boolean
           created_at?: string
@@ -176,6 +205,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -207,6 +237,7 @@ export type Database = {
           started_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ended_at?: string | null
@@ -240,6 +271,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -282,6 +314,7 @@ export type Database = {
           user_id: string
           why: string | null
         }
+        ComputedFields: never
         Insert: {
           achieved_at?: string | null
           created_at?: string
@@ -314,6 +347,7 @@ export type Database = {
           local_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           habit_id: string
@@ -349,6 +383,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -381,6 +416,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -412,6 +448,7 @@ export type Database = {
           notes: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity: string
           created_at?: string
@@ -457,6 +494,7 @@ export type Database = {
           term: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           box?: number
           created_at?: string
@@ -505,6 +543,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -525,6 +564,34 @@ export type Database = {
         }
         Relationships: []
       }
+      month_reflections: {
+        Row: {
+          id: string
+          month: string
+          reflection: string
+          suggestion: string | null
+          user_id: string
+          written_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          month: string
+          reflection: string
+          suggestion?: string | null
+          user_id?: string
+          written_at?: string
+        }
+        Update: {
+          id?: string
+          month?: string
+          reflection?: string
+          suggestion?: string | null
+          user_id?: string
+          written_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string
@@ -536,6 +603,7 @@ export type Database = {
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -560,6 +628,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          ai_enabled: boolean
           created_at: string
           currency: string | null
           display_name: string | null
@@ -569,7 +638,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
+          ai_enabled?: boolean
           created_at?: string
           currency?: string | null
           display_name?: string | null
@@ -580,6 +651,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          ai_enabled?: boolean
           created_at?: string
           currency?: string | null
           display_name?: string | null
@@ -600,6 +672,7 @@ export type Database = {
           subscribed_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           endpoint: string
@@ -644,6 +717,7 @@ export type Database = {
           weekly_enabled: boolean
           weekly_time: string
         }
+        ComputedFields: never
         Insert: {
           daily_limit?: number
           evening_enabled?: boolean
@@ -711,6 +785,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -759,6 +834,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -817,6 +893,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_minor: number
           category_id?: string | null
@@ -866,6 +943,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes: number
@@ -897,8 +975,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ai_daily_limit: { Args: Record<PropertyKey, never>; Returns: number }
       claim_due_reminders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           auth: string
           body: string
@@ -910,17 +989,26 @@ export type Database = {
           user_id: string
         }[]
       }
-      close_past_days: { Args: never; Returns: number }
-      current_local_date: { Args: never; Returns: string }
-      delete_my_account: { Args: never; Returns: undefined }
-      ensure_default_finance_categories: { Args: never; Returns: undefined }
-      ensure_repeating_tasks: { Args: never; Returns: number }
+      close_past_days: { Args: Record<PropertyKey, never>; Returns: number }
+      current_local_date: { Args: Record<PropertyKey, never>; Returns: string }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      ensure_default_finance_categories: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      ensure_repeating_tasks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       in_quiet_hours: {
         Args: { at: string; quiet_end: string; quiet_start: string }
         Returns: boolean
       }
       my_achievements: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           progress: number

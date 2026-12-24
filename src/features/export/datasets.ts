@@ -25,6 +25,8 @@ export const ALL_TABLES = [
   "achievement_seen",
   "reminder_settings",
   "notifications",
+  "ai_requests",
+  "month_reflections",
 ] as const
 
 export type TableName = (typeof ALL_TABLES)[number]

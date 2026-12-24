@@ -18,6 +18,8 @@ export type Profile = {
   onboardedAt: string | null
   /** Optional areas hidden from the menu and Today. */
   hiddenModules: ModuleKey[]
+  /** Opt-in for AI helpers (Settings → AI helpers). */
+  aiEnabled: boolean
 }
 
 /** The signed-in user's profile. Cached per request. */
@@ -26,7 +28,9 @@ export const getProfile = cache(async (): Promise<Profile> => {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("profiles")
-    .select("display_name, timezone, currency, onboarded_at, hidden_modules")
+    .select(
+      "display_name, timezone, currency, onboarded_at, hidden_modules, ai_enabled",
+    )
     .eq("user_id", user.id)
     .maybeSingle()
 
@@ -42,5 +46,6 @@ export const getProfile = cache(async (): Promise<Profile> => {
     currency: data.currency,
     onboardedAt: data.onboarded_at,
     hiddenModules: data.hidden_modules.filter(isModuleKey),
+    aiEnabled: data.ai_enabled,
   }
 })

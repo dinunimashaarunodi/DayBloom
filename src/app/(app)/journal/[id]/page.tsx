@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { updateEntry } from "@/features/journal/actions"
 import { DeleteEntryButton } from "@/features/journal/components/delete-entry-button"
+import { WritingCoach } from "@/features/assistant/components/writing-coach"
 import { EntryForm } from "@/features/journal/components/entry-form"
 import {
   entryHeading,
@@ -21,6 +22,7 @@ import { getEntry } from "@/features/journal/queries"
 import { entryIdSchema } from "@/features/journal/schema"
 import { learnerLanguages } from "@/features/journal/dictation"
 import { getLanguagesOverview } from "@/features/languages/queries"
+import { getProfile } from "@/features/profile/queries"
 import { getUserToday } from "@/features/tasks/queries"
 import { formatLocalDate } from "@/lib/dates/local-date"
 import { cn } from "@/lib/utils"
@@ -42,11 +44,13 @@ export default function EntryPage(props: PageProps<"/journal/[id]">) {
 async function Entry({ params, searchParams }: PageProps<"/journal/[id]">) {
   const [{ id }, { edit }] = await Promise.all([params, searchParams])
   if (!entryIdSchema.safeParse(id).success) notFound()
-  const [entry, { today }, { languages }] = await Promise.all([
+  const [entry, { today }, { languages }, profile] = await Promise.all([
     getEntry(id),
     getUserToday(),
     getLanguagesOverview(),
+    getProfile(),
   ])
+  const active = languages.filter((l) => !l.archived)
   if (!entry) notFound()
 
   const words = wordCount(entry.body)
@@ -65,9 +69,16 @@ async function Entry({ params, searchParams }: PageProps<"/journal/[id]">) {
             date={entry.local_date}
             title={entry.title ?? ""}
             body={entry.body}
-            languages={learnerLanguages(
-              languages.filter((l) => !l.archived).map((l) => l.name),
-            )}
+            languages={learnerLanguages(active.map((l) => l.name))}
+            coach={
+              profile.aiEnabled &&
+              active.length > 0 && (
+                <WritingCoach
+                  fieldId="body"
+                  languages={active.map(({ id, name }) => ({ id, name }))}
+                />
+              )
+            }
           />
           <Separator />
           <DeleteEntryButton entryId={entry.id} />

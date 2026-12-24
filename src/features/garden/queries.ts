@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/server"
 
 import { GARDEN_WINDOW_DAYS, parseMonthReport } from "./logic"
 
+export type { MonthReport } from "./logic"
+
 /** Active days in the garden's window and this week (one query). */
 export const getGarden = cache(async () => {
   await getCurrentUser()

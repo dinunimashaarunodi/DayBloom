@@ -68,6 +68,12 @@ for real users.
    The app never needs the secret key or the VAPID private key. Don't add
    `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY` or `REMINDERS_SECRET` to Vercel.
 
+   Optional, for the AI helpers: `ANTHROPIC_API_KEY` (a Claude Console key with a
+   monthly spend limit). It's server-only: add it as a plain (non-`NEXT_PUBLIC_`)
+   variable, and mark it **Sensitive**. Without it the app works and Settings says
+   AI helpers aren't available. Each person is also limited to 30 AI requests a
+   day by the database (`public.ai_daily_limit()`).
+
 3. Deploy. Add your domain, then update the Supabase Site URL and redirect URLs
    to match (step 1.3).
 

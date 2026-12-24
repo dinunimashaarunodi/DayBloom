@@ -5,10 +5,12 @@ import { BackLink } from "@/components/layout/back-link"
 import { PageHeader } from "@/components/layout/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { createEntry } from "@/features/journal/actions"
+import { WritingCoach } from "@/features/assistant/components/writing-coach"
 import { EntryForm } from "@/features/journal/components/entry-form"
 import { writingPrompt } from "@/features/journal/logic"
 import { learnerLanguages } from "@/features/journal/dictation"
 import { getLanguagesOverview } from "@/features/languages/queries"
+import { getProfile } from "@/features/profile/queries"
 import { getUserToday } from "@/features/tasks/queries"
 import { isLocalDate } from "@/lib/dates/local-date"
 
@@ -35,10 +37,12 @@ async function NewEntry({
   searchParams,
 }: Pick<PageProps<"/journal/new">, "searchParams">) {
   const { date } = await searchParams
-  const [{ today }, { languages }] = await Promise.all([
+  const [{ today }, { languages }, profile] = await Promise.all([
     getUserToday(),
     getLanguagesOverview(),
+    getProfile(),
   ])
+  const active = languages.filter((l) => !l.archived)
   const day = isLocalDate(date) && date <= today ? date : today
 
   return (
@@ -48,9 +52,16 @@ async function NewEntry({
       today={today}
       date={day}
       prompt={writingPrompt(day)}
-      languages={learnerLanguages(
-        languages.filter((l) => !l.archived).map((l) => l.name),
-      )}
+      languages={learnerLanguages(active.map((l) => l.name))}
+      coach={
+        profile.aiEnabled &&
+        active.length > 0 && (
+          <WritingCoach
+            fieldId="body"
+            languages={active.map(({ id, name }) => ({ id, name }))}
+          />
+        )
+      }
     />
   )
 }

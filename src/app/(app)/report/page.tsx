@@ -7,6 +7,8 @@ import { EmptyState } from "@/components/empty-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { MonthReflection } from "@/features/assistant/components/month-reflection"
+import { getMonthReflection } from "@/features/assistant/queries"
 import { GardenPlant } from "@/features/garden/components/garden-plant"
 import { ReportCarousel } from "@/features/garden/components/report-carousel"
 import {
@@ -17,6 +19,7 @@ import {
   reportMonth,
 } from "@/features/garden/logic"
 import { getMonthReport } from "@/features/garden/queries"
+import { getProfile } from "@/features/profile/queries"
 import { getUserToday } from "@/features/tasks/queries"
 import { formatLocalDate, isSameMonth } from "@/lib/dates/local-date"
 import { cn } from "@/lib/utils"
@@ -43,7 +46,11 @@ async function Report({
   const { month: raw } = await searchParams
   const { today } = await getUserToday()
   const month = reportMonth(typeof raw === "string" ? raw : undefined, today)
-  const report = await getMonthReport(month)
+  const [report, profile, saved] = await Promise.all([
+    getMonthReport(month),
+    getProfile(),
+    getMonthReflection(month),
+  ])
   const cards = reportCards(report)
   const { previous, next } = neighbourMonths(month, today)
   const name = formatLocalDate(month, "month")
@@ -122,6 +129,14 @@ async function Report({
             </div>
           </section>
           <ReportCarousel cards={cards} label={`${name} highlights`} />
+          {(profile.aiEnabled || saved) && (
+            <MonthReflection
+              key={month}
+              month={month}
+              initial={saved}
+              canWrite={profile.aiEnabled}
+            />
+          )}
         </>
       )}
     </div>

@@ -19,6 +19,8 @@ import { ExportData } from "@/features/export/components/export-data"
 import { DevicePush } from "@/features/reminders/components/device-push"
 import { ReminderForm } from "@/features/reminders/components/reminder-form"
 import { getReminders } from "@/features/reminders/queries"
+import { AiSettingsForm } from "@/features/assistant/components/ai-settings-form"
+import { getAiStatus } from "@/features/assistant/queries"
 import { AreasForm } from "@/features/profile/components/areas-form"
 import { ProfileForm } from "@/features/profile/components/profile-form"
 import { getProfile } from "@/features/profile/queries"
@@ -60,6 +62,22 @@ export default function SettingsPage() {
           <CardContent>
             <Suspense fallback={<Skeleton className="h-48" />}>
               <AreasSection />
+            </Suspense>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>AI helpers</h2>
+            </CardTitle>
+            <CardDescription>
+              Optional help from AI, off unless you turn it on.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Suspense fallback={<Skeleton className="h-32" />}>
+              <AiSection />
             </Suspense>
           </CardContent>
         </Card>
@@ -180,6 +198,11 @@ async function ProfileSection() {
 async function AreasSection() {
   const { hiddenModules } = await getProfile()
   return <AreasForm hidden={hiddenModules} />
+}
+
+async function AiSection() {
+  const status = await getAiStatus()
+  return <AiSettingsForm {...status} />
 }
 
 async function AccountEmail() {
