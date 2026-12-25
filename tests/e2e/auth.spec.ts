@@ -76,7 +76,9 @@ test("happy path: log in, see today, update profile, sign out", async ({
   await nav.getByRole("link", { name: "Settings" }).click()
   await expect(page).toHaveURL(/\/settings$/)
 
-  await page.getByLabel("Name").fill("Ama Perera")
+  await page
+    .getByRole("textbox", { name: "Name", exact: true })
+    .fill("Ama Perera")
   await expect(page.getByLabel("Timezone")).toHaveValue("Asia/Colombo")
   await page.getByRole("button", { name: "Save changes" }).click()
   await expect(page.getByText("Saved.")).toBeVisible()

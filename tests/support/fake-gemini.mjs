@@ -5,20 +5,6 @@ import { createServer } from "node:http"
 
 const PORT = Number(process.env.FAKE_GEMINI_PORT ?? 3998)
 
-const EMPTY = {
-  kind: "unclear",
-  title: null,
-  date: null,
-  amount: null,
-  currency: null,
-  category: null,
-  minutes: null,
-  workout_kind: null,
-  language: null,
-  activity: null,
-  question: null,
-}
-
 /** Language coach: one fix and one word to learn. */
 function coachReply(entry) {
   if (!/[áéíóúñ¿¡]|\b(estoy|soy|hoy)\b/i.test(entry)) {
@@ -65,16 +51,44 @@ function reflectionReply(facts) {
   }
 }
 
-/** Quick add: canned replies, by a word in the note. */
-function quickAddReply(note) {
-  const text = note.toLowerCase()
+const NO_FIELDS = {
+  title: null,
+  date: null,
+  amount: null,
+  currency: null,
+  category: null,
+  minutes: null,
+  workout_kind: null,
+  language: null,
+  activity: null,
+  task: null,
+  habit: null,
+  text: null,
+}
+
+/** Assistant: canned actions, by words in the request. */
+function assistantReply(request) {
+  const text = request.toLowerCase()
+  const actions = []
   if (text.includes("bank")) {
-    return { ...EMPTY, kind: "task", title: "Call the bank" }
+    actions.push({ ...NO_FIELDS, kind: "task", title: "Call the bank" })
   }
   if (text.includes("walk")) {
-    return { ...EMPTY, kind: "workout", workout_kind: "walk", minutes: 25 }
+    actions.push({
+      ...NO_FIELDS,
+      kind: "workout",
+      workout_kind: "walk",
+      minutes: 25,
+    })
   }
-  return { ...EMPTY, question: "Is that a task, a payment or a workout?" }
+  if (text.includes("finished")) {
+    actions.push({ ...NO_FIELDS, kind: "complete_task", task: 1 })
+  }
+  if (text.includes("plan")) actions.push({ ...NO_FIELDS, kind: "plan_day" })
+  return {
+    actions,
+    question: actions.length ? null : "Is that a task, a payment or a workout?",
+  }
 }
 
 /** A generateContent response whose text is the reply as JSON. */
@@ -119,7 +133,7 @@ createServer((req, res) => {
           ? planReply(tagged("tasks"))
           : kind.includes("reflection on one month")
             ? reflectionReply(tagged("facts"))
-            : quickAddReply(tagged("note"))
+            : assistantReply(tagged("request"))
       res
         .writeHead(200, { "content-type": "application/json" })
         .end(JSON.stringify(geminiResponse(reply)))

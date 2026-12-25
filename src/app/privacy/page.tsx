@@ -126,36 +126,40 @@ export default function PrivacyPage() {
         <PrivacySection title="AI helpers">
           <p>
             AI helpers are off unless you turn them on in Settings. They use
-            Gemini, an AI model run by Google. Something is sent to Google only
-            when you press a helper&apos;s button, and only what that helper
+            Gemini, an AI model run by Google, and only send what each one
             needs:
           </p>
           <ul className="grid list-disc gap-1.5 pl-5">
             <li>
-              <strong>Tell DayBloom</strong> (Today): the note you typed,
-              today&apos;s date and the names of your finance categories and
-              languages.
+              <strong>Bloom, the assistant:</strong> what you said or typed,
+              today&apos;s date, and the names of your open tasks, habits,
+              finance categories and languages. Asking it to plan your day also
+              sends today&apos;s task priorities, events and the habits still to
+              do. What it adds or ticks off is saved straight away, and each
+              result has Undo.
+            </li>
+            <li>
+              <strong>Voice:</strong> speaking to Bloom uses your browser&apos;s
+              own speech recognition (in Chrome, that is Google&apos;s speech
+              service). With hands-free &ldquo;Hey Bloom&rdquo; on, the browser
+              listens, and sends sound to that service, the whole time DayBloom
+              is open. Hands-free is off unless you turn it on, on each device.
+              Spoken replies are made by your device.
             </li>
             <li>
               <strong>Language coach</strong> (Journal): the text of the entry
-              you&apos;re writing and the name of the language to check.
+              you&apos;re writing and the name of the language, when you press
+              its button.
             </li>
             <li>
-              <strong>Plan my day</strong> (Today): the titles and priorities of
-              today&apos;s tasks, today&apos;s events and the habits still to
-              do.
-            </li>
-            <li>
-              <strong>Your month, in words</strong> (Bloom report): that
-              month&apos;s totals (for example tasks finished, check-ins and
-              your most kept habit). The reflection is saved so you can read it
-              again; you can remove it at any time.
+              <strong>Month reflection</strong> (Bloom report): that
+              month&apos;s totals only (for example tasks finished, check-ins
+              and your most kept habit). The reflection is saved with your data.
             </li>
           </ul>
           <p>
-            Nothing is added or changed until you confirm it. We keep a count of
-            your AI requests for each day (not their content) to apply a daily
-            limit.
+            We keep a count of your AI requests for each day (not their content)
+            to apply a daily limit.
           </p>
           <p>
             DayBloom uses Google&apos;s free Gemini API plan. Under

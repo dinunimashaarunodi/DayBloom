@@ -21,7 +21,12 @@ import {
 import { getMonthReport } from "@/features/garden/queries"
 import { getProfile } from "@/features/profile/queries"
 import { getUserToday } from "@/features/tasks/queries"
-import { formatLocalDate, isSameMonth } from "@/lib/dates/local-date"
+import { isAiConfigured } from "@/lib/ai/gemini"
+import {
+  formatLocalDate,
+  isSameMonth,
+  toLocalDate,
+} from "@/lib/dates/local-date"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Bloom report" }
@@ -44,7 +49,7 @@ async function Report({
   searchParams,
 }: Pick<PageProps<"/report">, "searchParams">) {
   const { month: raw } = await searchParams
-  const { today } = await getUserToday()
+  const { today, timezone } = await getUserToday()
   const month = reportMonth(typeof raw === "string" ? raw : undefined, today)
   const [report, profile, saved] = await Promise.all([
     getMonthReport(month),
@@ -56,6 +61,13 @@ async function Report({
   const name = formatLocalDate(month, "month")
   const current = isSameMonth(month, today)
   const garden = gardenStage(report.active_days)
+  // AI reflection: written on view when there's none yet, or when this
+  // month's was written on an earlier day.
+  const showReflection = profile.aiEnabled && isAiConfigured()
+  const refreshReflection =
+    showReflection &&
+    (!saved ||
+      (current && toLocalDate(new Date(saved.writtenAt), timezone) < today))
 
   const navLink = cn(
     buttonVariants({ variant: "outline", size: "sm" }),
@@ -126,17 +138,17 @@ async function Report({
                   ? "Keep going: every active day adds to it."
                   : "Thank you for growing with DayBloom."}
               </p>
+              {showReflection && (
+                <MonthReflection
+                  key={month}
+                  month={month}
+                  initial={saved}
+                  refresh={refreshReflection}
+                />
+              )}
             </div>
           </section>
           <ReportCarousel cards={cards} label={`${name} highlights`} />
-          {(profile.aiEnabled || saved) && (
-            <MonthReflection
-              key={month}
-              month={month}
-              initial={saved}
-              canWrite={profile.aiEnabled}
-            />
-          )}
         </>
       )}
     </div>

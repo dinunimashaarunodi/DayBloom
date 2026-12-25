@@ -31,15 +31,21 @@ export async function getAiStatus() {
 /** The saved reflection for a month (the first of the month), or null. */
 export async function getMonthReflection(
   month: string,
-): Promise<MonthReflection | null> {
+): Promise<(MonthReflection & { writtenAt: string }) | null> {
   const user = await getCurrentUser()
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("month_reflections")
-    .select("reflection, suggestion")
+    .select("reflection, suggestion, written_at")
     .eq("user_id", user.id)
     .eq("month", month)
     .maybeSingle()
   if (error) throw new Error("We couldn't load your reflection.")
   return data
+    ? {
+        reflection: data.reflection,
+        suggestion: data.suggestion,
+        writtenAt: data.written_at,
+      }
+    : null
 }

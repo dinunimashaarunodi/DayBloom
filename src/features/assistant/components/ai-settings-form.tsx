@@ -34,13 +34,14 @@ export function AiSettingsForm({
         <span className="grid gap-1">
           <span className="text-sm font-medium">Turn on AI helpers</span>
           <span className="text-xs text-muted-foreground">
-            “Tell DayBloom” on Today turns a short note into a task, expense,
-            income, workout or language practice, which you check before it’s
-            added. It uses Gemini, an AI made by Google: only the note you type
-            and the names of your categories and languages are sent, and only
-            when you ask. DayBloom uses Google&apos;s free plan, so Google may
-            use what&apos;s sent to improve its products (see the privacy
-            notice).
+            Adds Bloom, a small assistant button on every page. Say “Hey Bloom”
+            (hands-free), tap the mic or type: it adds tasks, expenses, workouts
+            and journal notes, ticks things off and plans your day, with Undo
+            for each. It never deletes or postpones anything. It uses Gemini, an
+            AI made by Google, which gets your request and the names of your
+            tasks, habits, categories and languages. DayBloom uses Google&apos;s
+            free plan, so Google may use what&apos;s sent to improve its
+            products (see the privacy notice).
           </span>
         </span>
       </label>

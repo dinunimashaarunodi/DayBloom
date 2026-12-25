@@ -22,22 +22,27 @@ import {
 import { createClient } from "@/lib/supabase/server"
 
 import {
+  assistantReplySchema,
+  assistantTextSchema,
+  describeOperation,
+  toOperations,
+  undoSchema,
+  type AssistantContext,
+  type AssistantResult,
+  type Operation,
+  type Undo,
+} from "./agent"
+import {
   coachReplySchema,
   coachRequestSchema,
   coachWordSchema,
   toCoaching,
   type Coaching,
 } from "./coach"
-import {
-  proposalSchema,
-  quickAddReplySchema,
-  toProposal,
-  type Proposal,
-} from "./logic"
+import type { Proposal } from "./logic"
 import {
   PLAN_MAX_TASKS,
   PLAN_MIN_TASKS,
-  planIdsSchema,
   planReplySchema,
   toDayPlan,
   type DayPlan,
@@ -50,16 +55,15 @@ import {
   type MonthReflection,
 } from "./reflection"
 import {
+  ASSISTANT_SYSTEM,
+  assistantPrompt,
   COACH_SYSTEM,
   coachPrompt,
-  REFLECTION_SYSTEM,
-  reflectionPrompt,
   PLAN_SYSTEM,
   planPrompt,
-  QUICK_ADD_SYSTEM,
-  quickAddPrompt,
+  REFLECTION_SYSTEM,
+  reflectionPrompt,
 } from "./prompts"
-import { quickAddNoteSchema } from "./schema"
 
 const AI_MESSAGES: Record<AiFailure | "ai_disabled" | "ai_limit", string> = {
   not_configured: "AI helpers aren't available on this server yet.",
@@ -106,124 +110,6 @@ export async function saveAiSettings(
     status: "success",
     message: enabled ? "AI helpers are on." : "AI helpers are off.",
   }
-}
-
-export type UnderstandResult =
-  { proposal: Proposal; today: string } | { error: string }
-
-/** Quick add, step 1: ask Gemini what the note means. Nothing is saved yet. */
-export async function understandQuickAdd(
-  note: string,
-): Promise<UnderstandResult> {
-  const user = await getCurrentUser()
-  const parsed = quickAddNoteSchema.safeParse(note)
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Type a short note." }
-  }
-
-  const supabase = await createClient()
-  const [profile, { today }, categories, languages] = await Promise.all([
-    getProfile(),
-    getUserToday(),
-    supabase
-      .from("finance_categories")
-      .select("id, kind, name")
-      .eq("user_id", user.id)
-      .is("archived_at", null),
-    supabase
-      .from("languages")
-      .select("id, name")
-      .eq("user_id", user.id)
-      .is("archived_at", null),
-  ])
-  if (!profile.aiEnabled) return { error: AI_MESSAGES.ai_disabled }
-  if (categories.error || languages.error) {
-    return { error: AI_MESSAGES.unavailable }
-  }
-
-  const limited = await claimRequest("quick_add")
-  if (limited) return { error: limited }
-
-  const ctx = {
-    today,
-    mainCurrency: profile.currency,
-    categories: categories.data as {
-      id: string
-      kind: "expense" | "income"
-      name: string
-    }[],
-    languages: languages.data,
-  }
-  try {
-    const reply = await askForJson({
-      schema: quickAddReplySchema,
-      system: QUICK_ADD_SYSTEM,
-      prompt: quickAddPrompt(parsed.data, ctx),
-    })
-    const result = toProposal(reply, ctx)
-    return "error" in result ? result : { proposal: result.proposal, today }
-  } catch (error) {
-    if (error instanceof AiError) return { error: AI_MESSAGES[error.reason] }
-    throw error
-  }
-}
-
-/** Quick add, step 2: save what the person confirmed. */
-export async function saveQuickAdd(
-  input: unknown,
-): Promise<{ error?: string }> {
-  await getCurrentUser()
-  const parsed = proposalSchema.safeParse(input)
-  if (!parsed.success) return { error: "That item can't be saved." }
-  const p = parsed.data
-  const supabase = await createClient()
-
-  let error: unknown = null
-  switch (p.kind) {
-    case "task":
-      ;({ error } = await supabase
-        .from("tasks")
-        .insert({ title: p.title, due_date: p.dueDate }))
-      break
-    case "expense":
-    case "income":
-      ;({ error } = await supabase.from("transactions").insert({
-        kind: p.kind,
-        amount_minor: p.amountMinor,
-        currency: p.currency,
-        category_id: p.categoryId,
-        occurred_on: p.date,
-        note: p.note,
-      }))
-      break
-    case "workout":
-      ;({ error } = await supabase.from("workouts").insert({
-        kind: p.workoutKind,
-        duration_minutes: p.minutes,
-        local_date: p.date,
-        title: p.title,
-      }))
-      break
-    case "practice":
-      ;({ error } = await supabase.from("language_practice").insert({
-        language_id: p.languageId,
-        minutes: p.minutes,
-        activity: p.activity,
-        local_date: p.date,
-      }))
-      break
-  }
-  if (error) return { error: "We couldn't save that. Please try again." }
-
-  for (const path of [
-    "/today",
-    "/tasks",
-    "/finance",
-    "/workouts",
-    "/languages",
-  ])
-    revalidatePath(path, "layout")
-  return {}
 }
 
 /** Journal language coach: check the text in one of the person's languages. */
@@ -300,23 +186,21 @@ export async function saveCoachWord(
   return {}
 }
 
-/** "Plan my day": a suggested order for today's open tasks. Nothing changes yet. */
-export async function planMyDay(): Promise<
+/**
+ * Asks for a suggested order of today's tasks (its own AI request). Used by
+ * the assistant's "plan my day".
+ */
+async function suggestDayPlan(): Promise<
   { plan: DayPlan } | { error: string }
 > {
-  await getCurrentUser()
-  const [profile, { today, timezone }] = await Promise.all([
-    getProfile(),
-    getUserToday(),
-  ])
-  if (!profile.aiEnabled) return { error: AI_MESSAGES.ai_disabled }
+  const { today, timezone } = await getUserToday()
   const [{ planned }, events, { habits }] = await Promise.all([
     getTodayTasks(),
     getEvents(today, today, timezone),
     getHabits(),
   ])
   if (planned.length < PLAN_MIN_TASKS) {
-    return { error: "Add at least two tasks for today, then plan." }
+    return { error: "Add at least two tasks for today, then I can plan it." }
   }
 
   const now = new Date()
@@ -362,21 +246,6 @@ export async function planMyDay(): Promise<
     if (error instanceof AiError) return { error: AI_MESSAGES[error.reason] }
     throw error
   }
-}
-
-/** Saves the suggested order the person accepted. */
-export async function applyDayPlan(ids: unknown): Promise<{ error?: string }> {
-  await getCurrentUser()
-  const parsed = planIdsSchema.safeParse(ids)
-  if (!parsed.success) return { error: "That order can't be saved." }
-  const supabase = await createClient()
-  const { error } = await supabase.rpc("reorder_tasks", {
-    task_ids: parsed.data,
-  })
-  if (error) return { error: "We couldn't save that order. Please try again." }
-  revalidatePath("/today", "layout")
-  revalidatePath("/tasks", "layout")
-  return {}
 }
 
 /** Bloom report: write (or rewrite) the month's reflection from its numbers. */
@@ -428,20 +297,277 @@ export async function writeMonthReflection(
   return { reflection }
 }
 
-/** Removes a month's reflection. */
-export async function deleteMonthReflection(
+/** Everything the assistant may refer to: names, open tasks and habits. */
+async function assistantContext(userId: string): Promise<AssistantContext> {
+  const supabase = await createClient()
+  const [
+    profile,
+    { today },
+    categories,
+    languages,
+    { overdue, planned },
+    { habits },
+  ] = await Promise.all([
+    getProfile(),
+    getUserToday(),
+    supabase
+      .from("finance_categories")
+      .select("id, kind, name")
+      .eq("user_id", userId)
+      .is("archived_at", null),
+    supabase
+      .from("languages")
+      .select("id, name")
+      .eq("user_id", userId)
+      .is("archived_at", null),
+    getTodayTasks(),
+    getHabits(),
+  ])
+  if (categories.error || languages.error) throw new AiError("unavailable")
+  return {
+    today,
+    mainCurrency: profile.currency,
+    categories: categories.data as AssistantContext["categories"],
+    languages: languages.data,
+    tasks: [...planned, ...overdue]
+      .slice(0, 40)
+      .map((t) => ({ id: t.id, title: t.title })),
+    habits: habits.slice(0, 40).map((h) => ({
+      id: h.id,
+      name: h.name,
+      doneToday: h.done.includes(today),
+    })),
+  }
+}
+
+/** Inserts a new item and returns its id (for Undo). */
+async function insertProposal(p: Proposal): Promise<Undo | null> {
+  const supabase = await createClient()
+  switch (p.kind) {
+    case "task": {
+      const { data, error } = await supabase
+        .from("tasks")
+        .insert({ title: p.title, due_date: p.dueDate })
+        .select("id")
+        .single()
+      return error ? null : { kind: "task", id: data.id }
+    }
+    case "expense":
+    case "income": {
+      const { data, error } = await supabase
+        .from("transactions")
+        .insert({
+          kind: p.kind,
+          amount_minor: p.amountMinor,
+          currency: p.currency,
+          category_id: p.categoryId,
+          occurred_on: p.date,
+          note: p.note,
+        })
+        .select("id")
+        .single()
+      return error ? null : { kind: "transaction", id: data.id }
+    }
+    case "workout": {
+      const { data, error } = await supabase
+        .from("workouts")
+        .insert({
+          kind: p.workoutKind,
+          duration_minutes: p.minutes,
+          local_date: p.date,
+          title: p.title,
+        })
+        .select("id")
+        .single()
+      return error ? null : { kind: "workout", id: data.id }
+    }
+    case "practice": {
+      const { data, error } = await supabase
+        .from("language_practice")
+        .insert({
+          language_id: p.languageId,
+          minutes: p.minutes,
+          activity: p.activity,
+          local_date: p.date,
+        })
+        .select("id")
+        .single()
+      return error ? null : { kind: "practice", id: data.id }
+    }
+  }
+}
+
+/** Runs one operation. Returns its Undo, or null with a reason. */
+async function runOperation(
+  op: Operation,
+  ctx: AssistantContext,
+): Promise<{ undo: Undo | null; failed?: string; text?: string }> {
+  const supabase = await createClient()
+  switch (op.kind) {
+    case "add": {
+      const undo = await insertProposal(op.proposal)
+      return undo
+        ? { undo }
+        : {
+            undo: null,
+            failed: "Something couldn't be saved. Please try again.",
+          }
+    }
+    case "complete_task": {
+      const { data, error } = await supabase
+        .from("tasks")
+        .update({ status: "done" })
+        .eq("id", op.taskId)
+        .eq("status", "todo")
+        .select("id")
+      return !error && data.length === 1
+        ? { undo: { kind: "uncomplete", id: op.taskId } }
+        : { undo: null, failed: `“${op.title}” couldn't be ticked off.` }
+    }
+    case "check_habit": {
+      const { error } = await supabase
+        .from("habit_logs")
+        .upsert(
+          { habit_id: op.habitId, local_date: ctx.today },
+          { onConflict: "habit_id,local_date", ignoreDuplicates: true },
+        )
+      return error
+        ? { undo: null, failed: `“${op.name}” couldn't be checked in.` }
+        : { undo: { kind: "uncheck", habitId: op.habitId, date: ctx.today } }
+    }
+    case "journal": {
+      const { data, error } = await supabase
+        .from("journal_entries")
+        .insert({ local_date: ctx.today, title: null, body: op.text })
+        .select("id")
+        .single()
+      return error
+        ? { undo: null, failed: "The journal note couldn't be saved." }
+        : { undo: { kind: "journal", id: data.id } }
+    }
+    case "plan_day": {
+      const previous = ctx.tasks.map((t) => t.id)
+      const result = await suggestDayPlan()
+      if ("error" in result) return { undo: null, failed: result.error }
+      const order = result.plan.steps.map((s) => s.id)
+      const { error } = await supabase.rpc("reorder_tasks", { task_ids: order })
+      if (error)
+        return { undo: null, failed: "The new order couldn't be saved." }
+      const first = result.plan.steps[0]?.title
+      return {
+        undo: {
+          kind: "reorder",
+          ids: previous.filter((id) => order.includes(id)),
+        },
+        text: first
+          ? `Put today's tasks in a suggested order, starting with “${first}”`
+          : undefined,
+      }
+    }
+  }
+}
+
+/**
+ * The assistant ("Hey Bloom"): understands one spoken or typed request and
+ * does it straight away. It only adds things or ticks them done, and every
+ * result comes with an Undo.
+ */
+export async function runAssistant(
+  input: unknown,
+): Promise<AssistantResult | { error: string }> {
+  const user = await getCurrentUser()
+  const parsed = assistantTextSchema.safeParse(input)
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Say that again?" }
+  }
+  const profile = await getProfile()
+  if (!profile.aiEnabled) return { error: AI_MESSAGES.ai_disabled }
+
+  let ctx: AssistantContext
+  let operations: Operation[]
+  let notes: string[]
+  try {
+    ctx = await assistantContext(user.id)
+    const limited = await claimRequest("quick_add")
+    if (limited) return { error: limited }
+    const reply = await askForJson({
+      schema: assistantReplySchema,
+      system: ASSISTANT_SYSTEM,
+      prompt: assistantPrompt(parsed.data, ctx),
+    })
+    ;({ operations, notes } = toOperations(reply, ctx))
+  } catch (error) {
+    if (error instanceof AiError) return { error: AI_MESSAGES[error.reason] }
+    throw error
+  }
+
+  const done: AssistantResult["done"] = []
+  for (const op of operations) {
+    const result = await runOperation(op, ctx)
+    const text = describeOperation(op, ctx.today)
+    if (result.failed) notes.push(result.failed)
+    else done.push({ text: result.text ?? text, undo: result.undo })
+  }
+  if (done.length > 0) revalidatePath("/", "layout")
+  return { done, notes }
+}
+
+/** Reverses one assistant result. Only the person's own rows (RLS). */
+export async function undoAssistant(
   input: unknown,
 ): Promise<{ error?: string }> {
-  const user = await getCurrentUser()
-  const parsed = monthSchema.safeParse(input)
-  if (!parsed.success) return { error: "Choose a month." }
+  await getCurrentUser()
+  const parsed = undoSchema.safeParse(input)
+  if (!parsed.success) return { error: "That can't be undone." }
+  const undo = parsed.data
   const supabase = await createClient()
-  const { error } = await supabase
-    .from("month_reflections")
-    .delete()
-    .eq("user_id", user.id)
-    .eq("month", parsed.data)
-  if (error) return { error: "We couldn't remove it. Please try again." }
-  revalidatePath("/report")
+  let error: unknown = null
+  switch (undo.kind) {
+    case "task":
+      ;({ error } = await supabase
+        .from("tasks")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("id", undo.id))
+      break
+    case "transaction":
+      ;({ error } = await supabase
+        .from("transactions")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("id", undo.id))
+      break
+    case "workout":
+      ;({ error } = await supabase.from("workouts").delete().eq("id", undo.id))
+      break
+    case "practice":
+      ;({ error } = await supabase
+        .from("language_practice")
+        .delete()
+        .eq("id", undo.id))
+      break
+    case "journal":
+      ;({ error } = await supabase
+        .from("journal_entries")
+        .delete()
+        .eq("id", undo.id))
+      break
+    case "uncomplete":
+      ;({ error } = await supabase
+        .from("tasks")
+        .update({ status: "todo" })
+        .eq("id", undo.id))
+      break
+    case "uncheck":
+      ;({ error } = await supabase
+        .from("habit_logs")
+        .delete()
+        .eq("habit_id", undo.habitId)
+        .eq("local_date", undo.date))
+      break
+    case "reorder":
+      ;({ error } = await supabase.rpc("reorder_tasks", { task_ids: undo.ids }))
+      break
+  }
+  if (error) return { error: "We couldn't undo that. Please try again." }
+  revalidatePath("/", "layout")
   return {}
 }

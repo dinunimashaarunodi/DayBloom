@@ -11,6 +11,7 @@ import { OutboxSyncLoader } from "./_outbox/outbox-sync-loader"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AssistantLoader } from "@/features/assistant/components/assistant-loader"
 import { SignOutButton } from "@/features/auth/components/sign-out-button"
 import { NotificationBellLoader } from "@/features/notifications/components/notification-bell-loader"
 import { UserSummary } from "@/features/profile/components/user-summary"
@@ -98,6 +99,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <AreaNav variant="tabs" />
           </Suspense>
         </nav>
+        <Suspense fallback={null}>
+          <AssistantLoader />
+        </Suspense>
       </div>
     </CelebrationProvider>
   )

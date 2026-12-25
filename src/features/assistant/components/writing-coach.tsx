@@ -3,13 +3,11 @@
 import { ArrowRight, BookPlus, Check, Languages } from "lucide-react"
 import { useId, useState, useTransition } from "react"
 
-import { ACCENT_CHIP } from "@/components/accent"
 import { Button } from "@/components/ui/button"
 import { NativeSelect } from "@/components/ui/native-select"
-import { cn } from "@/lib/utils"
 
 import { coachWriting, saveCoachWord } from "../actions"
-import { COACH_MAX, type Coaching, type CoachWord } from "../coach"
+import type { Coaching, CoachWord } from "../coach"
 
 const OFFLINE = "You seem to be offline. Please try again."
 
@@ -86,57 +84,46 @@ export function WritingCoach({
   }
 
   return (
-    <section
-      aria-label="Language coach"
-      className="grid gap-3 rounded-2xl border border-border/70 bg-muted/30 p-3 sm:p-4"
-    >
+    <section aria-label="Language coach" className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={cn(
-            "grid size-8 shrink-0 place-items-center rounded-lg",
-            ACCENT_CHIP.lavender,
-          )}
+        {languages.length > 1 && (
+          <>
+            <label htmlFor={selectId} className="sr-only">
+              Language to check
+            </label>
+            {/* No name: this isn't part of the entry. */}
+            <NativeSelect
+              id={selectId}
+              value={languageId}
+              onChange={(e) => {
+                setLanguageId(e.target.value)
+                setCoaching(null)
+              }}
+              disabled={pending}
+              className="h-9 w-auto"
+            >
+              {languages.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={check}
+          disabled={pending || !language}
+          className="h-9"
+          title="Sends this entry's text to Gemini, Google's AI"
         >
-          <Languages className="size-4" aria-hidden="true" />
-        </span>
-        <h2 className="text-sm font-semibold">Language coach</h2>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {languages.length > 1 && (
-            <>
-              <label htmlFor={selectId} className="sr-only">
-                Language to check
-              </label>
-              {/* No name: this isn't part of the entry. */}
-              <NativeSelect
-                id={selectId}
-                value={languageId}
-                onChange={(e) => {
-                  setLanguageId(e.target.value)
-                  setCoaching(null)
-                }}
-                disabled={pending}
-                className="h-9 w-auto"
-              >
-                {languages.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </NativeSelect>
-            </>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={check}
-            disabled={pending || !language}
-            className="h-9"
-          >
-            {pending && !coaching
-              ? "Checking…"
-              : `Check my ${language?.name ?? "writing"}`}
-          </Button>
-        </div>
+          <Languages aria-hidden="true" />
+          {pending && !coaching
+            ? "Checking…"
+            : `Check my ${language?.name ?? "writing"}`}
+        </Button>
       </div>
 
       {coaching && (
@@ -258,12 +245,6 @@ export function WritingCoach({
           {message.text}
         </p>
       )}
-
-      <p className="text-xs text-muted-foreground">
-        Sends the entry&apos;s text (up to {COACH_MAX.toLocaleString("en")}{" "}
-        characters) to Gemini, Google&apos;s AI, only when you press Check.
-        Nothing changes until you choose.
-      </p>
     </section>
   )
 }
