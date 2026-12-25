@@ -9,8 +9,15 @@ import { toResponseSchema } from "./json-schema"
 // the API key (GEMINI_API_KEY) must never reach the browser or a
 // NEXT_PUBLIC_* variable.
 
-/** One model for every AI helper; GEMINI_MODEL overrides it. */
-export const AI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest"
+/**
+ * One model for every AI helper; GEMINI_MODEL overrides it. Flash-Lite
+ * answered in ~4 s on the free plan (2026-12-25); larger Flash models took
+ * minutes or timed out there.
+ */
+export const AI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"
+
+/** A helper gives up after this long and asks the person to try again. */
+const TIMEOUT_MS = 45_000
 
 export type AiFailure = "not_configured" | "refused" | "invalid" | "unavailable"
 
@@ -69,6 +76,7 @@ export async function askForJson<Schema extends z.ZodType>({
         systemInstruction: system,
         responseMimeType: "application/json",
         responseJsonSchema: toResponseSchema(schema),
+        httpOptions: { timeout: TIMEOUT_MS },
       },
     })
   } catch (error) {
