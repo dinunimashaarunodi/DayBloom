@@ -261,7 +261,7 @@ export function WritingCoach({
 
       <p className="text-xs text-muted-foreground">
         Sends the entry&apos;s text (up to {COACH_MAX.toLocaleString("en")}{" "}
-        characters) to Claude, an AI by Anthropic, only when you press Check.
+        characters) to Gemini, Google&apos;s AI, only when you press Check.
         Nothing changes until you choose.
       </p>
     </section>

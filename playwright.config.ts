@@ -6,8 +6,8 @@ process.loadEnvFile(".env.local")
 // E2E_PORT lets the tests run while `npm run dev` keeps port 3000.
 const PORT = Number(process.env.E2E_PORT ?? 3000)
 const baseURL = `http://localhost:${PORT}`
-const FAKE_ANTHROPIC_PORT = PORT + 998
-const FAKE_ANTHROPIC = `http://localhost:${FAKE_ANTHROPIC_PORT}`
+const FAKE_GEMINI_PORT = PORT + 998
+const FAKE_GEMINI = `http://localhost:${FAKE_GEMINI_PORT}`
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -27,11 +27,11 @@ export default defineConfig({
   ],
   webServer: [
     {
-      // Stands in for the Anthropic API, so AI tests need no key and cost nothing.
-      command: `node tests/support/fake-anthropic.mjs`,
-      url: FAKE_ANTHROPIC,
+      // Stands in for the Gemini API, so AI tests need no key and cost nothing.
+      command: `node tests/support/fake-gemini.mjs`,
+      url: FAKE_GEMINI,
       reuseExistingServer: !process.env.CI,
-      env: { FAKE_ANTHROPIC_PORT: String(FAKE_ANTHROPIC_PORT) },
+      env: { FAKE_GEMINI_PORT: String(FAKE_GEMINI_PORT) },
     },
     {
       // Production build: realistic and avoids dev-mode compile delays.
@@ -39,7 +39,7 @@ export default defineConfig({
       url: baseURL,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      env: { ANTHROPIC_BASE_URL: FAKE_ANTHROPIC, ANTHROPIC_API_KEY: "test" },
+      env: { GEMINI_BASE_URL: FAKE_GEMINI, GEMINI_API_KEY: "test" },
     },
   ],
 })

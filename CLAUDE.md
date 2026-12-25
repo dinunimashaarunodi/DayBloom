@@ -16,7 +16,7 @@ Anyone can sign up, and each user sees only their own data.
 
 **Phases 23–27 (motivation: notifications, celebrations, suggestions, garden, onboarding) are verified on dev.** Prod has every migration (up to `20261127052728`, applied 2026-11-27 via `db query --linked --file`, as direct connections timed out). Prod reminders are set up (Edge Function, its secrets, Vault secrets; the job returns 200). Still needed: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel, then a redeploy (the user adds it in the Vercel dashboard).
 
-**Phases 28–31 (AI helpers: quick add, language coach, plan my day, month reflection) are verified on dev.** Not on prod yet: migrations `20261223150711_ai_helpers`, `20261223151108_ai_requests_day_default` and `20261223152513_month_reflections`, and a server-only `ANTHROPIC_API_KEY` in Vercel (Claude Console key with a spend limit). Update these lines whenever a phase is completed and verified.
+**Phases 28–31 (AI helpers: quick add, language coach, plan my day, month reflection) are verified on dev.** Not on prod yet: migrations `20261223150711_ai_helpers`, `20261223151108_ai_requests_day_default` and `20261223152513_month_reflections`, and a server-only `GEMINI_API_KEY` in Vercel (free Google AI Studio key). Switched from Claude to Gemini on 2026-12-25 (the user wanted $0 running cost). Update these lines whenever a phase is completed and verified.
 
 | Phase | Scope                                                                                                                                       | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -237,7 +237,7 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
 - **Network:** direct Postgres connections from the dev machine sometimes time out (the DB host is IPv6-only). Then apply a dev migration with `npx supabase db query --linked --file` (via the API), wrapping it with a `supabase_migrations.schema_migrations` insert in one transaction.
 - **Deployment:** see `docs/deployment.md`.
   - Prod is its own Supabase project, with auth URLs set in its dashboard (never `config push` to prod).
-  - Vercel gets the three `NEXT_PUBLIC_*` variables (Supabase URL, publishable key, VAPID public key) and, for AI helpers, the server-only `ANTHROPIC_API_KEY` (marked Sensitive).
+  - Vercel gets the three `NEXT_PUBLIC_*` variables (Supabase URL, publishable key, VAPID public key) and, for AI helpers, the server-only `GEMINI_API_KEY` (marked Sensitive).
 - Auth emails (signup confirmation, password reset) are sent with `createEmailLinkClient()` (implicit flow) and return to `/auth/callback`.
   - That page reads the one-time session from the URL fragment in the browser, so links work on any device.
   - Default PKCE links only work in the browser that requested them, which broke real users.
@@ -290,12 +290,12 @@ Keep `lib/dates` and the Zod schemas free of React and Next.js imports.
   - New accounts have `profiles.onboarded_at` null, and Today redirects them to `/welcome` (outside the app shell) once: areas, starter habits, morning/evening reminder times, or "Skip for now". A trigger stamps `onboarded_at` with the database clock and keeps the first value. Existing accounts were marked welcomed.
   - `profiles.hidden_modules` lists the optional areas (`MODULES`; the `profiles_hidden_modules_known` constraint must match) left out of the sidebar, tab bar, More, Today cards, quick actions and ideas. Today, Tasks, Calendar, History, Bloom report and Settings always show. Hidden pages still open by URL and keep their data. Changed in Settings → Your areas.
   - `createTestUser()` makes already-welcomed users; pass `{ welcomed: false }` to test the welcome.
-- **AI helpers** (`lib/ai/claude.ts`, `features/assistant`): Claude via `@anthropic-ai/sdk`, server-only (Server Actions), `claude-opus-5-5`, structured outputs (`askForJson` + Zod) and server-side refusal fallbacks.
+- **AI helpers** (`lib/ai/gemini.ts`, `features/assistant`): Google Gemini via `@google/genai`, server-only (Server Actions), `gemini-flash-latest` (override with `GEMINI_MODEL`), structured output (`askForJson`: Zod → `responseJsonSchema`, reply re-checked with Zod). Free plan: Google may use requests to improve its products, so Settings and the privacy page say so; update both if a paid plan is used.
   - Off by default (`profiles.ai_enabled`, Settings → AI helpers). Every request first inserts an `ai_requests` row; its trigger refuses when AI is off (`hint ai_disabled`) or at 30 a day (`ai_limit`, `ai_daily_limit()` mirrors `AI_DAILY_LIMIT`). Clients can't update or delete those rows.
   - The model's reply is untrusted: `toProposal()` re-validates it against the user's own data, and nothing is saved until the user confirms. Per-request details go in the user message; system prompts stay stable. User text is fenced in tags.
-  - Never send more than the feature needs; the privacy page lists what each helper sends. Without `ANTHROPIC_API_KEY` the helpers show as unavailable.
+  - Never send more than the feature needs; the privacy page lists what each helper sends. Without `GEMINI_API_KEY` the helpers show as unavailable.
   - Helpers: quick add (`logic.ts`), language coach (`coach.ts`, writes only to the textarea until the entry is saved), plan my day (`plan.ts`: tasks are numbered, no ids sent; `toDayPlan()` repairs the order; saved with `reorder_tasks()`), month reflection (`reflection.ts`: only `my_month_report()` numbers; `month_reflections`, one per month, never future months).
-  - E2E tests use `tests/support/fake-anthropic.mjs` (a Playwright webServer at `E2E_PORT + 998`, via `ANTHROPIC_BASE_URL`), never the real API.
+  - E2E tests use `tests/support/fake-gemini.mjs` (a Playwright webServer at `E2E_PORT + 998`, via `GEMINI_BASE_URL`), never the real API.
 - **Charts** (Recharts):
   - Follow the dataviz skill: one series per chart (no legend), bars at most 24px with 4px rounded data-ends, hairline solid gridlines.
   - Text uses text tokens, every bar gets a hover tooltip, and each chart has an `sr-only` table of its data.

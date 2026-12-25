@@ -1,9 +1,9 @@
-// A stand-in for the Anthropic Messages API, used only by the E2E tests, so
-// they never need a real key or spend money. It answers POST /v1/messages
-// with a canned quick-add reply chosen from the note in the prompt.
+// A stand-in for the Gemini API, used only by the E2E tests, so they never
+// need a real key or use a quota. It answers any POST (generateContent) with
+// a canned reply, chosen by the helper's system instruction and the prompt.
 import { createServer } from "node:http"
 
-const PORT = Number(process.env.FAKE_ANTHROPIC_PORT ?? 3998)
+const PORT = Number(process.env.FAKE_GEMINI_PORT ?? 3998)
 
 const EMPTY = {
   kind: "unclear",
@@ -77,18 +77,26 @@ function quickAddReply(note) {
   return { ...EMPTY, question: "Is that a task, a payment or a workout?" }
 }
 
-function message(reply) {
+/** A generateContent response whose text is the reply as JSON. */
+function geminiResponse(reply) {
   return {
-    id: "msg_fake",
-    type: "message",
-    role: "assistant",
-    model: "claude-opus-5-5",
-    content: [{ type: "text", text: JSON.stringify(reply) }],
-    stop_reason: "end_turn",
-    stop_sequence: null,
-    usage: { input_tokens: 1, output_tokens: 1 },
+    candidates: [
+      {
+        content: { role: "model", parts: [{ text: JSON.stringify(reply) }] },
+        finishReason: "STOP",
+        index: 0,
+      },
+    ],
+    usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1 },
+    modelVersion: "fake",
   }
 }
+
+/** The text of a Content (or a plain string), as the SDK sends it. */
+const textOf = (content) =>
+  typeof content === "string"
+    ? content
+    : (content?.parts ?? []).map((part) => part.text ?? "").join("")
 
 createServer((req, res) => {
   if (req.method === "GET") {
@@ -99,8 +107,9 @@ createServer((req, res) => {
   req.on("data", (chunk) => (body += chunk))
   req.on("end", () => {
     try {
-      const { system, messages } = JSON.parse(body)
-      const prompt = String(messages?.[0]?.content ?? "")
+      const { systemInstruction, contents } = JSON.parse(body)
+      const system = textOf(systemInstruction)
+      const prompt = textOf(Array.isArray(contents) ? contents[0] : contents)
       const tagged = (tag) =>
         prompt.match(new RegExp(`<${tag}>([\\s\\S]*)</${tag}>`))?.[1] ?? ""
       const kind = String(system)
@@ -112,11 +121,8 @@ createServer((req, res) => {
             ? reflectionReply(tagged("facts"))
             : quickAddReply(tagged("note"))
       res
-        .writeHead(200, {
-          "content-type": "application/json",
-          "request-id": "req_fake",
-        })
-        .end(JSON.stringify(message(reply)))
+        .writeHead(200, { "content-type": "application/json" })
+        .end(JSON.stringify(geminiResponse(reply)))
     } catch {
       res.writeHead(400).end()
     }

@@ -33,7 +33,7 @@ export const PRACTICE_ACTIVITIES = [
   "other",
 ] as const
 
-/** What Claude fills in (structured output). Every field is required but may be null. */
+/** What the model fills in (structured output). Every field is required but may be null. */
 export const quickAddReplySchema = z.object({
   kind: z.enum(["task", "expense", "income", "workout", "practice", "unclear"]),
   title: z.string().nullable(),
@@ -113,7 +113,7 @@ function sameName(a: string, b: string) {
   return a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase()
 }
 
-/** Turns Claude's reply into something to confirm, or a friendly reason why not. */
+/** Turns the model's reply into something to confirm, or a friendly reason why not. */
 export function toProposal(reply: QuickAddReply, ctx: QuickAddContext): Result {
   const { today } = ctx
   if (reply.kind === "unclear") {

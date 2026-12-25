@@ -12,7 +12,7 @@ import type { MonthReflection as Reflection } from "../reflection"
 const OFFLINE = "You seem to be offline. Please try again."
 
 /**
- * The month's reflection on the Bloom report. Written by Claude from the
+ * The month's reflection on the Bloom report. Written by Gemini from the
  * month's numbers when the person asks; saved, and can be rewritten or removed.
  */
 export function MonthReflection({
@@ -118,7 +118,7 @@ export function MonthReflection({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Written by Claude, an AI by Anthropic, from this month&apos;s numbers
+        Written by Gemini, Google&apos;s AI, from this month&apos;s numbers
         only. Your journal and task titles aren&apos;t sent.
       </p>
     </DashboardCard>

@@ -36,9 +36,11 @@ export function AiSettingsForm({
           <span className="text-xs text-muted-foreground">
             “Tell DayBloom” on Today turns a short note into a task, expense,
             income, workout or language practice, which you check before it’s
-            added. It uses Claude, an AI made by Anthropic: only the note you
-            type and the names of your categories and languages are sent, and
-            only when you ask.
+            added. It uses Gemini, an AI made by Google: only the note you type
+            and the names of your categories and languages are sent, and only
+            when you ask. DayBloom uses Google&apos;s free plan, so Google may
+            use what&apos;s sent to improve its products (see the privacy
+            notice).
           </span>
         </span>
       </label>

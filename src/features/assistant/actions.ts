@@ -8,7 +8,7 @@ import { getHabits } from "@/features/habits/queries"
 import { getProfile } from "@/features/profile/queries"
 import { getTodayTasks, getUserToday } from "@/features/tasks/queries"
 import { type ActionState } from "@/lib/action-state"
-import { AiError, askForJson, type AiFailure } from "@/lib/ai/claude"
+import { AiError, askForJson, type AiFailure } from "@/lib/ai/gemini"
 import { getCurrentUser } from "@/lib/auth/session"
 import {
   dayOfWeek,
@@ -111,7 +111,7 @@ export async function saveAiSettings(
 export type UnderstandResult =
   { proposal: Proposal; today: string } | { error: string }
 
-/** Quick add, step 1: ask Claude what the note means. Nothing is saved yet. */
+/** Quick add, step 1: ask Gemini what the note means. Nothing is saved yet. */
 export async function understandQuickAdd(
   note: string,
 ): Promise<UnderstandResult> {
@@ -268,7 +268,6 @@ export async function coachWriting(
       schema: coachReplySchema,
       system: COACH_SYSTEM,
       prompt: coachPrompt(text, language.data.name),
-      effort: "medium",
     })
     return {
       coaching: toCoaching(reply, {

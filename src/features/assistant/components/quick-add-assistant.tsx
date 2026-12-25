@@ -153,7 +153,7 @@ export function QuickAddAssistant({ today }: { today: LocalDate }) {
       )}
 
       <p className="text-xs text-muted-foreground">
-        Uses Claude, an AI by Anthropic. Only your note and the names of your
+        Uses Gemini, Google&apos;s AI. Only your note and the names of your
         categories and languages are sent. Check before adding.
       </p>
     </DashboardCard>

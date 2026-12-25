@@ -126,9 +126,9 @@ export default function PrivacyPage() {
         <PrivacySection title="AI helpers">
           <p>
             AI helpers are off unless you turn them on in Settings. They use
-            Claude, an AI model run by Anthropic. Something is sent to Anthropic
-            only when you press a helper&apos;s button, and only what that
-            helper needs:
+            Gemini, an AI model run by Google. Something is sent to Google only
+            when you press a helper&apos;s button, and only what that helper
+            needs:
           </p>
           <ul className="grid list-disc gap-1.5 pl-5">
             <li>
@@ -156,6 +156,13 @@ export default function PrivacyPage() {
             Nothing is added or changed until you confirm it. We keep a count of
             your AI requests for each day (not their content) to apply a daily
             limit.
+          </p>
+          <p>
+            DayBloom uses Google&apos;s free Gemini API plan. Under
+            Google&apos;s terms for that plan, Google may use what is sent to
+            improve its products, and people at Google may read it. Don&apos;t
+            use the AI helpers for anything you wouldn&apos;t want shared that
+            way, and leave them off if you&apos;d rather nothing is sent.
           </p>
         </PrivacySection>
 

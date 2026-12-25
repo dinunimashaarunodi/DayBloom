@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  coachReplySchema,
   coachRequestSchema,
   MAX_CHANGES,
   toCoaching,
@@ -22,8 +23,13 @@ import {
   quickAddPrompt,
   reflectionPrompt,
 } from "@/features/assistant/prompts"
-import { reportFacts, toReflection } from "@/features/assistant/reflection"
-import { toDayPlan } from "@/features/assistant/plan"
+import {
+  reflectionReplySchema,
+  reportFacts,
+  toReflection,
+} from "@/features/assistant/reflection"
+import { GEMINI_SCHEMA_KEYWORDS, toResponseSchema } from "@/lib/ai/json-schema"
+import { planReplySchema, toDayPlan } from "@/features/assistant/plan"
 import type { LocalDate } from "@/lib/dates/local-date"
 
 const d = (value: string) => value as LocalDate
@@ -457,5 +463,35 @@ describe("month reflection", () => {
       toReflection({ reflection: "a".repeat(1200), suggestion: "b" })!
         .reflection,
     ).toHaveLength(1000)
+  })
+})
+
+describe("Gemini response schemas", () => {
+  /** Every object key used as a schema keyword, at any depth. */
+  function keywords(node: unknown, out = new Set<string>()): Set<string> {
+    if (Array.isArray(node)) node.forEach((n) => keywords(n, out))
+    else if (node && typeof node === "object") {
+      for (const [key, value] of Object.entries(node)) {
+        out.add(key)
+        if (key === "properties" || key === "$defs") {
+          Object.values(value as object).forEach((v) => keywords(v, out))
+        } else keywords(value, out)
+      }
+    }
+    return out
+  }
+
+  it.each([
+    ["quick add", quickAddReplySchema],
+    ["coach", coachReplySchema],
+    ["plan", planReplySchema],
+    ["reflection", reflectionReplySchema],
+  ])("%s uses only supported keywords", (_, schema) => {
+    const json = toResponseSchema(schema)
+    expect(json).not.toHaveProperty("$schema")
+    const unsupported = [...keywords(json)].filter(
+      (k) => !GEMINI_SCHEMA_KEYWORDS.has(k),
+    )
+    expect(unsupported).toEqual([])
   })
 })

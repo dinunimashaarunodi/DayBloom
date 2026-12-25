@@ -10,7 +10,7 @@ import {
 } from "../support/supabase"
 import { logIn } from "./helpers"
 
-// The app talks to tests/support/fake-anthropic.mjs here, never the real API.
+// The app talks to tests/support/fake-gemini.mjs here, never the real API.
 let user: TestUser
 
 test.beforeEach(async ({ page }) => {

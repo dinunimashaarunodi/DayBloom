@@ -11,7 +11,7 @@ import type { DayPlan } from "../plan"
 const OFFLINE = "You seem to be offline. Please try again."
 
 /**
- * "Plan my day" under Today's plan: Claude suggests an order for today's
+ * "Plan my day" under Today's plan: Gemini suggests an order for today's
  * tasks, and the person can use it or keep their own. It only reorders
  * today's tasks; it never moves one to another day.
  */
@@ -110,7 +110,7 @@ export function DayPlanner() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Suggested by Claude, an AI by Anthropic, from today&apos;s task
+            Suggested by Gemini, Google&apos;s AI, from today&apos;s task
             titles, events and habits.
           </p>
         </div>

@@ -1,4 +1,4 @@
-// "Plan my day": Claude suggests an order for today's tasks. Pure and
+// "Plan my day": the AI suggests an order for today's tasks. Pure and
 // unit-tested. Tasks are numbered in the prompt (no ids leave the server),
 // and the reply is always turned into an order of exactly today's tasks.
 import { z } from "zod"

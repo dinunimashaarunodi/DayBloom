@@ -3,7 +3,7 @@ import "server-only"
 import { getProfile } from "@/features/profile/queries"
 import { getUserToday } from "@/features/tasks/queries"
 import { getCurrentUser } from "@/lib/auth/session"
-import { isAiConfigured } from "@/lib/ai/claude"
+import { isAiConfigured } from "@/lib/ai/gemini"
 import { createClient } from "@/lib/supabase/server"
 
 import { AI_DAILY_LIMIT } from "./logic"
